@@ -6,6 +6,8 @@ const PORT = +E.PORT || 3000, ADMIN_TOKEN = E.ADMIN_TOKEN || '', FEE = +E.FEE_RA
 const TOSS_SECRET = E.TOSS_SECRET_KEY || '', TOSS_CLIENT = E.TOSS_CLIENT_KEY || '';
 const MOCK = !TOSS_SECRET; // 키가 없으면 모의 결제 모드(개발용)
 const BASE = E.BASE_URL || `http://localhost:${PORT}`;
+const FRONT = E.FRONT_URL || BASE + '/auction.html'; // 입찰 페이지 주소(GitHub Pages 등)
+const ORIGIN = E.ALLOWED_ORIGIN || ''; // 예: https://apthink-cyber.github.io
 
 const db = new DatabaseSync(E.DB_FILE || path.join(__dirname, 'fightbid.db'));
 db.exec(`
@@ -56,7 +58,7 @@ async function notifyDrops(aid, before) { // 커트라인(20위) 안에 있다�
   const a = one('SELECT * FROM auctions WHERE id=?', aid), after = heldOrder(aid);
   for (const b of after) {
     const r = after.indexOf(b) + 1, was = before[b.id];
-    if (was && was <= a.slots && r > a.slots) await notify(b, 'RANK_DROP', { fighter: a.fighter, rank: r, url: `${BASE}/app.html#/a/${aid}` });
+    if (was && was <= a.slots && r > a.slots) await notify(b, 'RANK_DROP', { fighter: a.fighter, rank: r, url: `${FRONT}#/a/${aid}` });
   }
 }
 const snapshot = aid => Object.fromEntries(heldOrder(aid).map((b, i) => [b.id, i + 1]));
@@ -170,6 +172,8 @@ admin('POST', /^\/api\/admin\/auctions\/(\d+)\/cancel$/, async (req, res, [id]) 
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.svg': 'image/svg+xml' };
 http.createServer(async (req, res) => {
   const url = new URL(req.url, BASE);
+  if (ORIGIN) { res.setHeader('Access-Control-Allow-Origin', ORIGIN); res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization'); res.setHeader('Access-Control-Allow-Methods', 'GET,POST,OPTIONS'); res.setHeader('Vary', 'Origin'); }
+  if (req.method === 'OPTIONS') { res.writeHead(204); return res.end(); }
   try {
     if (url.pathname.startsWith('/api/')) {
       for (const [m, re, fn] of routes) { const mt = req.method === m && url.pathname.match(re); if (mt) { const [code, out] = await fn(req, res, mt.slice(1), url); return send(res, code, out); } }
