@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FIGHTBID 파이트비드 | 격투기 선수 입장 티셔츠 스폰서 비공개 경매</title>
+<meta name="description" content="격투기 선수 입장 티셔츠 스폰서를 비공개 경매로 모집하고, 로고 디자인·제작·정산까지 한 번에 처리하는 플랫폼. 30만 원대부터 참여할 수 있습니다.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="FIGHTBID 파이트비드 | 격투기 스폰서 비공개 경매">
+<meta property="og:description" content="선수는 훈련에만 집중하고, 스폰서는 소액으로 중계 화면에 브랜드를 노출하세요.">
+<meta property="og:locale" content="ko_KR">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23101828'/%3E%3Ctext x='32' y='45' font-family='Arial Black,Arial' font-size='36' font-weight='900' text-anchor='middle' fill='%23C8102E'%3EF%3C/text%3E%3C/svg%3E">
+<link rel="canonical" href="https://apthink-cyber.github.io/fightbid/">
+<meta property="og:url" content="https://apthink-cyber.github.io/fightbid/">
+<meta property="og:image" content="https://apthink-cyber.github.io/fightbid/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#E8EBEF;--panel:#F7F8FA;--ink:#101828;--mute:#5A6577;--red:#C8102E;--blue:#1B3A8A;--line:#C9CFD8;--onink:#F7F8FA;
+--disp:"Black Han Sans","Noto Sans KR",sans-serif;--body:"Noto Sans KR",system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root{--bg:#12161D;--panel:#1B212B;--ink:#EEF1F5;--mute:#9AA5B5;--red:#FF4A63;--blue:#7C9CFF;--line:#2E3745;--onink:#12161D;color-scheme:dark}}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.7 var(--body);word-break:keep-all}
+a{color:inherit}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+section{padding:72px 0}
+.alt{background:var(--panel)}
+h1,h2,h3{font-family:var(--disp);font-weight:400;line-height:1.2;margin:0}
+h1{font-size:clamp(34px,6.4vw,64px)}
+h2{font-size:clamp(26px,4vw,40px);margin-bottom:12px}
+h3{font-size:20px;margin-bottom:6px}
+p{margin:0 0 12px}
+.lead{color:var(--mute);max-width:60ch}
+.fine{font-size:13px;color:var(--mute)}
+nav{display:flex;justify-content:space-between;align-items:center;padding:16px 0;gap:12px}
+.logo{font-family:var(--disp);font-size:24px;text-decoration:none}.logo b{color:var(--red);font-weight:400}
+nav .links{display:flex;gap:18px;font-size:14px;align-items:center}
+nav .links a{text-decoration:none;color:var(--mute)}
+@media(max-width:640px){nav .links a:not(.btn){display:none}}
+.btn{display:inline-block;background:var(--ink);color:var(--onink)!important;padding:11px 20px;border-radius:6px;font:700 15px var(--body);text-decoration:none;border:0;cursor:pointer}
+.btn.red{background:var(--red);color:#fff!important}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.hero{display:grid;grid-template-columns:1.05fr 1fr;gap:40px;align-items:center;padding:40px 0 72px}
+@media(max-width:860px){.hero{grid-template-columns:1fr}}
+.hero .lead{margin:18px 0 24px;font-size:17px}
+.corner{display:flex;height:6px;margin-bottom:22px;width:120px}.corner i{flex:1}.corner i:first-child{background:var(--red)}.corner i:last-child{background:var(--blue)}
+.demo,.cell,.tier{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:22px}
+.alt .cell,.alt .tier{background:var(--bg)}
+.demo h3{font-size:18px}
+input,select,textarea{font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);width:100%}
+.rank{display:flex;align-items:baseline;gap:10px;margin:8px 0 2px}
+.rank strong{font:400 56px/1 var(--disp)}.rank span{color:var(--mute)}
+.bar{height:10px;background:var(--line);border-radius:5px;position:relative;margin:14px 0 6px}
+.bar .fill{position:absolute;inset:0 auto 0 0;background:var(--blue);border-radius:5px;transition:width .35s}
+.bar .cut{position:absolute;top:-5px;bottom:-5px;width:2px;background:var(--red);left:76.9%}
+.msg{min-height:3.2em;font-size:14px;margin:8px 0 0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+@media(max-width:760px){.two{grid-template-columns:1fr}}
+.cell.red{border-top:5px solid var(--red)}.cell.blue{border-top:5px solid var(--blue)}
+ul.tight{margin:8px 0 0;padding-left:18px;color:var(--mute)}
+.steps{list-style:none;margin:28px 0 0;padding:0;border-left:3px solid var(--ink)}
+.steps li{display:grid;grid-template-columns:110px 1fr;gap:16px;padding:12px 0 12px 20px;position:relative}
+.steps li::before{content:"";position:absolute;left:-9px;top:20px;width:15px;height:15px;border-radius:50%;background:var(--red)}
+.steps b{font:400 18px var(--disp)}.steps span{color:var(--mute)}
+@media(max-width:560px){.steps li{grid-template-columns:1fr;gap:2px}}
+.tiers{margin-top:26px;display:grid;gap:10px}
+.tier{display:grid;grid-template-columns:150px 1fr;gap:16px;align-items:center;padding:14px 16px}
+.tier .t{font:400 17px var(--disp)}.tier .t small{display:block;font:400 13px var(--body);color:var(--mute)}
+.tier p{margin:0;font-size:14px;color:var(--mute)}.tier p b{color:var(--ink)}
+@media(max-width:560px){.tier{grid-template-columns:1fr;gap:4px}}
+details{border-bottom:1px solid var(--line);padding:14px 0}
+summary{cursor:pointer;font-weight:700}
+details p{margin:8px 0 0;color:var(--mute)}
+.cta{background:var(--ink);color:var(--onink);border-radius:14px;padding:44px 28px}
+.cta h2{color:var(--onink)}.cta .lead{color:inherit;opacity:.8}
+form{display:grid;gap:12px;max-width:560px;margin-top:20px}
+label{font-size:14px;font-weight:700;display:grid;gap:5px}
+.cta input,.cta select,.cta textarea{background:#fff;color:#101828;border-color:transparent}
+.cta .btn{background:var(--red);color:#fff!important}
+.chk{display:flex;gap:10px;align-items:flex-start;font-weight:400;font-size:14px}.chk input{width:auto;margin-top:6px}
+.chk button{all:unset;text-decoration:underline;cursor:pointer}
+.hp{position:absolute;left:-9999px}
+#st{margin-top:14px;font-weight:700;min-height:1.5em}
+footer{padding:36px 0 56px;color:var(--mute);font-size:13px;border-top:1px solid var(--line)}
+footer dl{display:grid;grid-template-columns:max-content 1fr;gap:2px 14px;margin:12px 0}
+footer dt{font-weight:700}footer dd{margin:0}
+footer .lk button{all:unset;cursor:pointer;text-decoration:underline;margin-right:16px;color:var(--ink)}
+dialog{max-width:640px;width:calc(100% - 32px);border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);padding:24px;max-height:80vh;overflow:auto}
+dialog::backdrop{background:rgba(0,0,0,.5)}
+dialog h3{margin-bottom:12px}dialog h4{margin:16px 0 4px}dialog p,dialog li{font-size:14px;color:var(--mute)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav>
+ <a class="logo" href="#top">FIGHT<b>BID</b></a>
+ <div class="links"><a href="app.html">경매 참여</a><a href="#fighters">선수·체육관</a><a href="#sponsors">스폰서</a><a href="#how">진행 방식</a><a href="#faq">FAQ</a><a class="btn" href="#join">문의하기</a></div>
+</nav>
+
+<header class="hero" id="top">
+ <div>
+  <div class="corner"><i></i><i></i></div>
+  <h1>입장 티셔츠의 스폰서,<br>비공개 경매로 정합니다</h1>
+  <p class="lead">선수는 훈련에만 집중하세요. 스폰서 모집, 로고 디자인, 인쇄, 정산까지 FIGHTBID가 한 번에 처리합니다. 스폰서는 30만 원대부터 입찰할 수 있습니다.</p>
+  <a class="btn red" href="#join" data-type="fighter">선수·체육관 입점 문의</a>
+  <a class="btn" href="#join" data-type="sponsor" style="margin-left:8px">스폰서 대기 등록</a>
+ </div>
+ <div class="demo" aria-labelledby="dt">
+  <h3 id="dt">입찰 순위, 이렇게 보입니다</h3>
+  <p class="fine">다른 업체의 입찰가는 보이지 않고 내 순위만 알려드립니다. 아래는 체험용 예시이며 실제 입찰이 아닙니다.</p>
+  <label style="margin-top:14px">입찰 희망 금액(원)
+   <input id="bid" type="number" inputmode="numeric" min="100000" step="10000" value="300000">
+  </label>
+  <input id="range" type="range" min="100000" max="800000" step="10000" value="300000" aria-label="입찰 금액 조절" style="padding:0;margin-top:8px">
+  <div class="rank"><strong id="r">–</strong><span>위 / 26개 업체 참여 중</span></div>
+  <div class="bar" aria-hidden="true"><div class="fill" id="fill"></div><div class="cut"></div></div>
+  <div class="fine">붉은 선이 커트라인(20위)입니다.</div>
+  <p class="msg" id="msg" aria-live="polite"></p>
+ </div>
+</header>
+</div>
+
+<section class="alt" id="fighters">
+<div class="wrap">
+ <h2>선수·체육관</h2>
+ <p class="lead">출전이 확정되면 공고만 올려 주세요. 나머지는 FIGHTBID가 진행합니다.</p>
+ <div class="two" style="margin-top:26px">
+  <div class="cell red">
+   <h3>지금의 방식</h3>
+   <ul class="tight"><li>감량 기간에 지인·업체에 일일이 후원 요청</li><li>로고 파일을 직접 모아 인쇄소에 발주</li><li>구두 약속, 입금 지연, 시합 취소 시 환불 분쟁</li></ul>
+  </div>
+  <div class="cell blue">
+   <h3>FIGHTBID로 하면</h3>
+   <ul class="tight"><li>스폰서 모집, 디자인 시안, 인쇄, 배송을 일괄 대행</li><li>투명한 정산 화면에서 제작비와 실수령액 확인</li><li>계체량 통과 후 선수 계좌로 정산</li><li>파일럿 대회 기간 중개 수수료 1%(선착순 입점 선수 대상)</li></ul>
+  </div>
+ </div>
+</div>
+</section>
+
+<section id="sponsors">
+<div class="wrap">
+ <h2>스폰서</h2>
+ <p class="lead">소액으로 참여하고, 중계 화면 속 내 로고를 확인하세요.</p>
+ <div class="two" style="margin-top:26px">
+  <div class="cell"><h3>소액부터 투명하게</h3><p>선수별 입찰 페이지에서 현재 참여 업체 수와 내 순위를 바로 확인합니다. 최소 입찰가는 대회별로 안내합니다.</p></div>
+  <div class="cell"><h3>디자인 파일이 없어도</h3><p>상호명 입력이나 간판·명함 사진 업로드만으로 인쇄용 로고와 3면 시안을 만들어 드립니다.</p></div>
+  <div class="cell"><h3>세금계산서 발행</h3><p>플랫폼 명의의 적격 세금계산서를 발행합니다.</p></div>
+  <div class="cell"><h3>노출 결과 리포트</h3><p>중계 화면 캡처와 숏폼 조회수, 제휴 쿠폰 전환 데이터를 대회 후 보내드립니다.</p></div>
+ </div>
+</div>
+</section>
+
+<section class="alt" id="how">
+<div class="wrap">
+ <h2>대회 4주 전부터 3일 후까지</h2>
+ <ol class="steps">
+  <li><b>D-28 ~ D-21</b><span>대진표 발표와 함께 선수 모집 공고가 열립니다. 단체 공식 스폰서와 겹치는 업종은 사전 제한합니다.</span></li>
+  <li><b>D-20 ~ D-8</b><span>비공개 입찰 진행. 커트라인 밖으로 밀리면 카카오 알림톡으로 알려드립니다.</span></li>
+  <li><b>D-7</b><span>입찰 마감, 상위 20개 업체 확정. 탈락 건은 보증금 환불 또는 차기 대회 이월.</span></li>
+  <li><b>D-6 ~ D-3</b><span>시안 확정 후 일괄 인쇄, 계체량 전날까지 체육관·숙소로 배송.</span></li>
+  <li><b>D-1 ~ D-Day</b><span>계체량 통과 확인 즉시 선수 계좌로 정산. 착용 숏폼 클립 촬영.</span></li>
+  <li><b>D+1 ~ D+3</b><span>노출 캡처와 성과 리포트를 스폰서에게 발송하고 다음 대회 우선 입찰을 열어 드립니다.</span></li>
+ </ol>
+</div>
+</section>
+
+<section>
+<div class="wrap">
+ <h2>순위가 높을수록 카메라에 가깝습니다</h2>
+ <p class="lead">낙찰 순위에 따라 티셔츠 지면이 달라지며, 상위 20개 업체가 낙찰됩니다.</p>
+ <div class="tiers">
+  <div class="tier"><div class="t">MAIN CHAMPION<small>1 ~ 2위</small></div><p><b>전면 가슴 중앙 대형 / 후면 등판 상단 특대형.</b> 중계 정면 클로즈업, 계체량 페이스오프, 인터뷰 프레임에 노출.</p></div>
+  <div class="tier"><div class="t">UPPER CONTENDER<small>3 ~ 6위</small></div><p><b>전면 쇄골 좌·우 / 후면 어깨라인 중형.</b> 입장 워킹과 파이트 포즈에서 상반신 시야각에 노출.</p></div>
+  <div class="tier"><div class="t">MIDDLE FIGHTER<small>7 ~ 14위</small></div><p><b>전면 복부 중단 / 양팔 소매.</b> 세컨드 코너 측면 앵글과 근접 샷에 노출.</p></div>
+  <div class="tier"><div class="t">LOWER SUPPORTER<small>15 ~ 20위</small></div><p><b>후면 등판 하단 및 허리라인.</b> 스폰서 아카이빙, 팬 판매용 굿즈 티셔츠에도 인쇄.</p></div>
+ </div>
+</div>
+</section>
+
+<section class="alt" id="faq">
+<div class="wrap">
+ <h2>자주 묻는 질문</h2>
+ <details><summary>시합이 취소되면 입찰금은 어떻게 되나요?</summary><p>입찰 대금은 계체량 통과와 출전 확정까지 에스크로에 보관됩니다. 경기가 무산되면 100% 환불하거나, 선수의 다음 출전 경기로 입찰 권리를 자동 이월할 수 있습니다.</p></details>
+ <details><summary>커트라인에서 탈락하면 어떻게 되나요?</summary><p>보증금은 전액 환불되고, 해당 선수의 다음 넘버링 대회 우선 입찰권이 주어집니다.</p></details>
+ <details><summary>어떤 업종이 제한되나요?</summary><p>단체 공식 스폰서와 겹치는 경쟁 업종, 단체·중계 심의 규정에 어긋나는 불법·유해 업종은 입찰 승인 단계에서 제한됩니다. 로고와 사업자 정보도 입찰 시 사전 검수합니다.</p></details>
+ <details><summary>티셔츠는 몇 장 제작되나요?</summary><p>선수가 필요한 수량(선수·세컨드 착용분, 팬 배포·판매용)과 원단(기능성 드라이핏, 헤비코튼 등)을 선택하면 제휴 인쇄 공장에서 일괄 제작합니다.</p></details>
+</div>
+</section>
+
+<section id="join">
+<div class="wrap">
+ <div class="cta">
+  <h2>문의하기</h2>
+  <p class="lead">선수·체육관은 입점 문의를, 스폰서는 대기 등록을 남겨 주세요. 영업일 기준 2일 안에 연락드립니다.</p>
+  <form id="f" novalidate>
+   <label>구분
+    <select id="type" name="type"><option value="sponsor">스폰서(광고주)</option><option value="fighter">출전 선수·체육관</option></select>
+   </label>
+   <label>이름 또는 업체명<input required name="name" autocomplete="organization"></label>
+   <label>연락처<input required name="phone" type="tel" autocomplete="tel" placeholder="010-0000-0000"></label>
+   <label>이메일<input required name="email" type="email" autocomplete="email"></label>
+   <label>문의 내용<textarea name="message" rows="4" placeholder="출전 예정 대회, 희망 입찰 금액, 업종 등을 적어 주세요."></textarea></label>
+   <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+   <label class="chk"><input type="checkbox" name="consent" required><span>개인정보 수집·이용에 동의합니다. <button type="button" data-dlg="privacy">내용 보기</button></span></label>
+   <button class="btn" type="submit">문의 보내기</button>
+  </form>
+  <p id="st" role="status"></p>
+ </div>
+</div>
+</section>
+
+<footer>
+<div class="wrap">
+ <strong>FIGHTBID(파이트비드)</strong>
+ <dl>
+  <dt>상호</dt><dd>[상호명 입력]</dd>
+  <dt>대표자</dt><dd>[대표자명 입력]</dd>
+  <dt>사업자등록번호</dt><dd>[000-00-00000]</dd>
+  <dt>통신판매업 신고번호</dt><dd>[신고 후 입력]</dd>
+  <dt>주소</dt><dd>[사업장 주소 입력]</dd>
+  <dt>문의</dt><dd>[이메일] · [전화번호]</dd>
+ </dl>
+ <p class="lk"><button data-dlg="terms">이용약관</button><button data-dlg="privacy">개인정보처리방침</button></p>
+ <p>© <span id="y"></span> FIGHTBID. All rights reserved.</p>
+</div>
+</footer>
+
+<dialog id="terms"><h3>이용약관(초안)</h3>
+<p><b>※ 게시 전 반드시 법률 검토를 받고 내용을 확정하세요.</b></p>
+<h4>제1조 (목적)</h4><p>이 약관은 FIGHTBID(이하 "회사")가 제공하는 격투기 선수 스폰서 입찰·제작 중개 서비스의 이용 조건과 절차, 회사와 이용자의 권리·의무를 정합니다.</p>
+<h4>제2조 (서비스)</h4><p>회사는 선수 스폰서 슬롯 비공개 입찰 중개, 로고 시안 제작, 티셔츠 일괄 제작·배송, 정산, 홍보 리포트를 제공합니다.</p>
+<h4>제3조 (입찰과 대금 보관)</h4><p>입찰 대금은 에스크로로 보관되며, 선수의 계체량 통과 및 출전 확정 시 정산됩니다. 경기가 무산되면 이용자의 선택에 따라 전액 환불하거나 차기 출전 경기로 이월합니다.</p>
+<h4>제4조 (입찰 제한)</h4><p>대회 주최 단체의 공식 스폰서와 경쟁하는 업종, 불법·유해 업종, 제3자의 권리를 침해하는 로고는 입찰이 제한될 수 있습니다.</p>
+<h4>제5조 (수수료)</h4><p>중개 수수료와 제작비는 서비스 내 안내 및 정산 화면에 따릅니다. [수수료 조항 확정 필요]</p>
+<h4>제6조 (환불)</h4><p>맞춤 제작이 시작된 이후의 환불 범위는 [확정 필요]에 따릅니다.</p>
+<p style="margin-top:16px"><button class="btn" onclick="this.closest('dialog').close()">닫기</button></p></dialog>
+
+<dialog id="privacy"><h3>개인정보 수집·이용 안내(초안)</h3>
+<p><b>※ 게시 전 반드시 법률 검토를 받고 내용을 확정하세요.</b></p>
+<h4>수집 항목</h4><p>이름 또는 업체명, 연락처, 이메일, 문의 내용</p>
+<h4>수집·이용 목적</h4><p>문의에 대한 답변, 서비스 안내, 입점·입찰 상담</p>
+<h4>보유 기간</h4><p>문의 처리 완료 후 [기간 확정 필요]까지 보관한 뒤 지체 없이 파기합니다.</p>
+<h4>동의 거부 권리</h4><p>동의를 거부할 수 있으나, 거부 시 문의 접수가 제한됩니다.</p>
+<h4>개인정보 보호책임자</h4><p>[성명 / 이메일 입력]</p>
+<p style="margin-top:16px"><button class="btn" onclick="this.closest('dialog').close()">닫기</button></p></dialog>
+
+<script>
+/* ===== 운영 설정: 배포 전에 아래 값을 채우세요 ===== */
+var CONFIG={
+ // Formspree, Google Apps Script, 자체 서버 등 문의를 받을 주소(POST).
+ // 비워 두면(정적 페이지만 배포된 상태) 문의 내용을 복사해 주고 접수 안내를 보여 줍니다.
+ formEndpoint:"",
+ // 문의를 받을 이메일. 값을 넣으면 메일 앱으로 문의 내용을 넘겨 줍니다.
+ email:""
+};
+(function(){
+document.getElementById('y').textContent=new Date().getFullYear();
+var others=[720,640,590,550,520,490,470,450,430,410,390,370,350,330,320,310,300,290,280,270,260,240,220,200,160].map(function(v){return v*1000});
+var bid=document.getElementById('bid'),range=document.getElementById('range');
+function tier(r){return r<=2?'MAIN CHAMPION':r<=6?'UPPER CONTENDER':r<=14?'MIDDLE FIGHTER':r<=20?'LOWER SUPPORTER':''}
+function upd(v){
+ var r=1+others.filter(function(o){return o>v}).length;
+ document.getElementById('r').textContent=r;
+ document.getElementById('fill').style.width=(100-(r-1)/26*100)+'%';
+ var m=document.getElementById('msg');
+ m.textContent=r>20?'현재 커트라인 밖입니다. 입찰가를 올리면 낙찰권에 들어갈 수 있습니다.':tier(r)+' 슬롯 구간입니다.'+(r>=19?' 커트라인 경합권이라 증액 알림을 받게 됩니다.':'');
+}
+bid.addEventListener('input',function(){var v=+bid.value||0;range.value=Math.min(800000,Math.max(100000,v));upd(v)});
+range.addEventListener('input',function(){bid.value=range.value;upd(+range.value)});
+upd(300000);
+
+var q=new URLSearchParams(location.search).get('type');
+if(q==='fighter'||q==='sponsor'){document.getElementById('type').value=q}
+document.querySelectorAll('[data-type]').forEach(function(a){a.addEventListener('click',function(){document.getElementById('type').value=a.dataset.type})});
+document.querySelectorAll('[data-dlg]').forEach(function(b){b.addEventListener('click',function(){document.getElementById(b.dataset.dlg).showModal()})});
+
+var f=document.getElementById('f'),st=document.getElementById('st');
+f.addEventListener('submit',function(e){
+ e.preventDefault();
+ if(!f.reportValidity())return;
+ var d=new FormData(f);
+ if(d.get('website'))return; // 스팸 봇 차단
+ var o={};d.forEach(function(v,k){if(k!=='website')o[k]=v});
+ o.type=o.type==='fighter'?'선수·체육관':'스폰서';
+ var body='구분: '+o.type+'\n이름/업체명: '+o.name+'\n연락처: '+o.phone+'\n이메일: '+o.email+'\n\n'+(o.message||'');
+ if(CONFIG.formEndpoint){
+  st.textContent='보내는 중입니다…';
+  fetch(CONFIG.formEndpoint,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(o)})
+   .then(function(r){if(!r.ok)throw 0;st.textContent='문의가 접수되었습니다. 영업일 기준 2일 안에 연락드리겠습니다.';f.reset()})
+   .catch(function(){st.textContent='전송에 실패했습니다. 잠시 후 다시 시도하거나 '+CONFIG.email+' 로 보내 주세요.'});
+ }else if(CONFIG.email){
+  location.href='mailto:'+CONFIG.email+'?subject='+encodeURIComponent('[FIGHTBID 문의] '+o.type+' - '+o.name)+'&body='+encodeURIComponent(body);
+  st.textContent='메일 앱이 열립니다. 메일을 보내면 접수가 완료됩니다. ('+CONFIG.email+')';
+ }else{
+  var done=function(ok){st.textContent=(ok?'문의 내용을 복사했습니다. ':'')+'온라인 접수 채널을 준비 중이라 지금은 자동 전송되지 않습니다. 아래 연락처로 위 내용을 보내 주시면 영업일 기준 2일 안에 답변드리겠습니다.'};
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(body).then(function(){done(true)},function(){done(false)})}else{done(false)}
+ }
+});
+})();
+</script>
+</body>
+</html>

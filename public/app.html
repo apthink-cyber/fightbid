@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FIGHTBID 경매 참여</title>
+<style>
+:root{--bg:#E8EBEF;--panel:#F7F8FA;--ink:#101828;--mute:#5A6577;--red:#C8102E;--blue:#1B3A8A;--line:#C9CFD8}
+@media(prefers-color-scheme:dark){:root{--bg:#12161D;--panel:#1B212B;--ink:#EEF1F5;--mute:#9AA5B5;--red:#FF4A63;--blue:#7C9CFF;--line:#2E3745;color-scheme:dark}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "Noto Sans KR",system-ui,sans-serif;word-break:keep-all}
+.w{max-width:760px;margin:0 auto;padding:16px 20px 60px}a{color:inherit}
+header{display:flex;justify-content:space-between;align-items:center;padding:8px 0 20px}header a{text-decoration:none;font-weight:900;font-size:22px}header b{color:var(--red)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px;margin-bottom:12px}
+h1,h2{margin:0 0 8px;line-height:1.3}h2{font-size:20px}.m{color:var(--mute);font-size:14px}
+input,button{font:inherit;padding:10px 12px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+label{display:grid;gap:4px;font-weight:700;font-size:14px;margin-bottom:10px}
+button{background:var(--ink);color:var(--bg);font-weight:700;cursor:pointer;border:0}button.r{background:var(--red);color:#fff}
+.big{font-size:48px;font-weight:900;line-height:1}.ok{color:var(--blue);font-weight:700}.no{color:var(--red);font-weight:700}
+.chk{display:flex;gap:8px;align-items:flex-start;font-weight:400}.chk input{width:auto;margin-top:6px}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+</style></head><body><div class="w">
+<header><a href="/">FIGHT<b>BID</b></a><a href="/" class="m" style="font-weight:400;font-size:14px">홈으로</a></header>
+<main id="app" aria-live="polite">불러오는 중…</main></div>
+<script src="https://js.tosspayments.com/v2/standard"></script>
+<script>
+const $=document.getElementById('app'),won=n=>Number(n).toLocaleString('ko-KR')+'원';
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const mine=()=>JSON.parse(localStorage.getItem('fb_bids')||'{}'),save=(a,v)=>{const m=mine();m[a]=v;localStorage.setItem('fb_bids',JSON.stringify(m))};
+let cfg,timer;
+const api=async(p,o)=>{const r=await fetch(p,o&&{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(o)});const j=await r.json();if(!r.ok)throw new Error(j.error||'오류가 발생했습니다.');return j};
+
+async function pay({orderId,amount,orderName,name,email,phone}){
+  const u=location.origin+'/app.html';
+  if(cfg.mock){const p=await api('/api/payments/mock',{orderId});location.href=`${u}?paymentKey=${p.paymentKey}&orderId=${orderId}&amount=${amount}`;return}
+  const t=TossPayments(cfg.tossClientKey).payment({customerKey:TossPayments.ANONYMOUS});
+  await t.requestPayment({method:'CARD',amount:{currency:'KRW',value:amount},orderId,orderName,successUrl:u,failUrl:u+'?fail=1',customerName:name,customerEmail:email,customerMobilePhone:phone});
+}
+async function home(){
+  const l=await api('/api/auctions');
+  $.innerHTML='<h1>진행 중인 경매</h1><p class="m">선수를 선택해 입찰하세요. 다른 업체의 입찰가는 공개되지 않습니다.</p>'+(l.filter(a=>a.status==='open').map(a=>`<a class="card" style="display:block;text-decoration:none" href="#/a/${a.id}"><h2>${esc(a.fighter)} <span class="m">${esc(a.gym)}</span></h2><div class="m">${esc(a.event)} · ${esc(a.event_date)}</div><div>마감 ${new Date(a.deadline).toLocaleString('ko-KR')} · 참여 ${a.participants}개 업체 · ${won(a.min_bid)}부터</div></a>`).join('')||'<div class="card">진행 중인 경매가 없습니다.</div>');
+}
+async function detail(id){
+  const a=await api('/api/auctions/'+id),m=mine()[id],open=a.status==='open'&&new Date(a.deadline)>new Date();
+  let st='';
+  if(m){try{const s=await api(`/api/bids/${m.bidId}?token=${m.token}`);
+    st=`<div class="card"><h2>내 입찰 현황</h2><div class="big">${s.rank??'–'}<span class="m" style="font-size:16px"> 위 / ${s.total}개 업체</span></div><p>입찰가 ${won(s.amount)} · ${({held:'결제 완료(에스크로 보관)',won:'낙찰',lost:'탈락(환불 처리)',refunded:'환불 완료',settled:'정산 완료',pending:'결제 대기'})[s.status]||s.status}</p>`+
+    (s.status==='held'?(s.inCut?`<p class="ok">${s.tier} 구간입니다.</p>`:'<p class="no">현재 커트라인 밖입니다. 증액하면 낙찰권에 들어갑니다.</p>')+(open?`<label>증액할 총 입찰가(원)<input id="rz" type="number" step="10000" min="${s.amount+10000}" value="${s.amount+50000}"></label><button class="r" id="rb">차액 결제하고 증액</button>`:''):'')+'</div>'}catch(e){st=''}}
+  $.innerHTML=`<p><a href="#/">← 목록</a></p><h1>${esc(a.fighter)}</h1><p class="m">${esc(a.event)} · ${esc(a.event_date)} · 현재 ${a.participants}개 업체 참여 · 상위 ${a.slots}개 낙찰</p>${st}`+
+  (open?`<form class="card" id="bf"><h2>입찰하기</h2><label>업체명<input name="name" required></label><label>연락처<input name="phone" type="tel" required placeholder="010-0000-0000"></label><label>이메일<input name="email" type="email" required></label><label>입찰가(원, 최소 ${won(a.min_bid)}, 1만 원 단위)<input name="amount" type="number" step="10000" min="${a.min_bid}" value="${a.min_bid}" required></label><label class="chk"><input type="checkbox" name="agree" required><span>이용약관과 환불 규정에 동의합니다. 결제 금액은 계체량 통과·출전 확정 시까지 보관되며, 탈락하거나 경기가 무산되면 환불 또는 차기 경기로 이월됩니다.</span></label><button class="r" type="submit">결제하고 입찰</button><p class="m" id="er" role="alert"></p></form>`:'<div class="card">입찰이 마감되었습니다.</div>');
+  const f=document.getElementById('bf');
+  if(f)f.onsubmit=async e=>{e.preventDefault();const d=Object.fromEntries(new FormData(f));d.agree=!!d.agree;d.amount=+d.amount;
+    try{const r=await api(`/api/auctions/${id}/bids`,d);save(id,{bidId:r.bidId,token:r.token});await pay({...r,...d})}catch(x){document.getElementById('er').textContent=x.message}};
+  const rb=document.getElementById('rb');
+  if(rb)rb.onclick=async()=>{try{const r=await api(`/api/bids/${m.bidId}/raise`,{token:m.token,amount:+document.getElementById('rz').value});await pay(r)}catch(x){alert(x.message)}};
+  clearInterval(timer);if(m&&open)timer=setInterval(()=>{if(!document.hidden&&!document.activeElement?.closest('form,#rz'))detail(id)},20000);
+}
+async function route(){
+  clearInterval(timer);cfg=cfg||await api('/api/config');
+  const q=new URLSearchParams(location.search);
+  if(q.get('paymentKey')){ // 결제 성공 복귀 → 서버 승인
+    $.textContent='결제를 확인하는 중입니다…';
+    try{await api('/api/payments/confirm',{paymentKey:q.get('paymentKey'),orderId:q.get('orderId'),amount:+q.get('amount')});
+      const bidId=+q.get('orderId').split('-')[1],a=Object.entries(mine()).find(([,v])=>v.bidId===bidId)?.[0];
+      history.replaceState(null,'','/app.html#/a/'+(a||''));return a?detail(a):home()}
+    catch(e){$.innerHTML=`<div class="card"><h2>결제를 완료하지 못했습니다</h2><p class="no">${esc(e.message)}</p><a href="#/">목록으로</a></div>`;history.replaceState(null,'','/app.html');return}}
+  if(q.get('fail')){$.innerHTML='<div class="card"><h2>결제가 취소되었거나 실패했습니다</h2><a href="/app.html">목록으로</a></div>';return}
+  const h=location.hash.match(/^#\/a\/(\d+)/);h?detail(h[1]):home();
+}
+addEventListener('hashchange',route);route().catch(e=>$.textContent=e.message);
+</script></body></html>
