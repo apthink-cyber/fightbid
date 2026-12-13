@@ -1,9 +1,18 @@
 # FIGHTBID 플랫폼 (입찰 · 결제 · 에스크로 상태관리 · 알림톡)
 
-## 소개 홈페이지 (GitHub Pages)
-- 라이브: https://apthink-cyber.github.io/fightbid/
-- 배포 소스: `docs/` (브랜치 `main` / 폴더 `docs`) — 정적 소개 홈페이지 `docs/index.html`, 입찰 참여 준비중 안내 `docs/app.html`, 공유 이미지 `docs/og.png`
-- 입찰·결제 화면(`public/app.html`, `/api/...`)은 서버가 필요하므로 GitHub Pages에서는 열리지 않습니다. 정식 오픈 시 별도 서버(또는 관리형 호스팅)에 올리고, `docs/index.html`의 `CONFIG.formEndpoint`(문의 접수 주소)·`CONFIG.email`을 실제 값으로 설정하세요.
+## 라이브 주소
+- 소개 홈페이지(GitHub Pages): https://apthink-cyber.github.io/fightbid/ — 배포 소스 `docs/` (브랜치 `main` / 폴더 `docs`)
+- 경매 입찰 페이지: https://apthink-cyber.github.io/fightbid/auction.html — `docs/auction.html`(위 `public/auction.html`과 동일), 상단 `var API_BASE`가 서버 주소
+- 서버(API·관리자): https://fightbid-api.onrender.com — 관리자 https://fightbid-api.onrender.com/admin.html
+- `docs/app.html`은 서버 연결 전 만든 "준비 중" 안내 페이지입니다(지금은 내비에서 링크하지 않음).
+
+## 서버 배포 (Render · 무료 플랜)
+- 서비스: `fightbid-api` (Singapore, Node 22.14.0, Free 인스턴스 512MB, 저장소 `apthink-cyber/fightbid`의 `main`을 Public Git Repository로 연결)
+- Build `npm install` / Start `node --no-warnings server.js`
+- 환경변수: `ALLOWED_ORIGIN=https://apthink-cyber.github.io`, `FRONT_URL=https://apthink-cyber.github.io/fightbid/auction.html`, `BASE_URL=https://fightbid-api.onrender.com`, `NODE_VERSION=22.14.0`, `ADMIN_TOKEN`(vault에 보관)
+- **무료 플랜 제약**: 15분 미접속 시 슬립(첫 요청 약 1분), 파일시스템이 휘발성이라 **재배포/재시작/슬립마다 `fightbid.db`(입찰·결제 기록)가 초기화**됩니다. 실제 운영은 유료 인스턴스($7/월~) + Persistent Disk($0.25/GB/월)를 붙이고, 디스크 마운트 경로(예: `/var/data`)에 `DB_FILE=/var/data/fightbid.db`를 지정해야 기록이 남습니다.
+- Public Git Repository 연결이라 **push 후 자동 배포되지 않습니다**. 대시보드에서 Manual Deploy → Deploy latest commit을 실행하거나, Render에 GitHub 앱을 설치해 Auto-Deploy를 켜세요.
+- 문의 폼 실접수는 `docs/index.html`의 `CONFIG.formEndpoint`(POST 주소)·`CONFIG.email`을 채우면 동작합니다.
 
 ## 실행
 1. Node.js 22.5 이상 설치
@@ -12,7 +21,8 @@
 3. 키를 비워 두면 **모의 결제·모의 알림톡** 모드로 동작합니다(전체 흐름 테스트용).
 
 ## 화면
-- `/` 소개 홈페이지 · `/app.html` 입찰 참여 · `/admin.html` 관리자(경매 개설/마감/정산확정/무산)
+- `/` 소개 홈페이지 · `/auction.html` 입찰 참여(목록·입찰·증액·결제 복귀 화면) · `/admin.html` 관리자(경매 개설/마감/정산확정/무산)
+- 서버가 내려주는 `/api/*`는 입찰가를 업체별로 공개하지 않고, 본인 토큰으로 조회한 순위만 돌려줍니다.
 
 ## 운영 흐름
 경매 개설 → 업체 입찰·결제(보관) → 순위 실시간 안내(타사 금액 비공개) → 20위 밖으로 밀리면 알림톡
