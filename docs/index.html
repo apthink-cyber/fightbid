@@ -35,11 +35,11 @@ h3{font-size:20px;margin-bottom:6px}
 p{margin:0 0 12px}
 .lead{color:var(--mute);max-width:60ch}
 .fine{font-size:13px;color:var(--mute)}
-nav{display:flex;justify-content:space-between;align-items:center;padding:16px 0;gap:12px}
+nav{display:flex;justify-content:space-between;align-items:center;padding:16px 0;gap:12px;flex-wrap:wrap}
 .logo{font-family:var(--disp);font-size:24px;text-decoration:none}.logo b{color:var(--red);font-weight:400}
-nav .links{display:flex;gap:18px;font-size:14px;align-items:center}
-nav .links a{text-decoration:none;color:var(--mute)}
-@media(max-width:640px){nav .links{gap:8px}nav .links a:not(.btn){display:none}nav .links .btn{padding:8px 12px;font-size:13px}}
+nav .links{display:flex;gap:18px;font-size:14px;align-items:center;flex-wrap:wrap}
+nav .links a{text-decoration:none;color:var(--mute);white-space:nowrap}
+@media(max-width:640px){nav .links{gap:10px 12px;width:100%}nav .links .btn{padding:8px 12px;font-size:13px}}
 .btn{display:inline-block;background:var(--ink);color:var(--onink)!important;padding:11px 20px;border-radius:6px;font:700 15px var(--body);text-decoration:none;border:0;cursor:pointer}
 .btn.red{background:var(--red);color:#fff!important}
 :focus-visible{outline:3px solid var(--blue);outline-offset:2px}
