@@ -29,7 +29,7 @@ button{background:var(--ink);color:var(--onink);font-weight:700;cursor:pointer;b
 <script src="https://js.tosspayments.com/v2/standard"></script>
 <script>
 /* ===== 설정: 서버(API) 주소를 넣으세요. 예) https://fightbid-api.onrender.com ===== */
-var API_BASE='';
+var API_BASE='https://fightbid-api.onrender.com';
 /* ================================================================================ */
 var $=document.getElementById('app'),won=function(n){return Number(n).toLocaleString('ko-KR')+'원'};
 var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
