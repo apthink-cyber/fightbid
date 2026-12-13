@@ -67,8 +67,9 @@ ul{margin:8px 0 0;padding-left:18px;color:var(--mute)}
 <script>
 // 소개 홈페이지의 문의 폼으로 넘어가면서 구분(스폰서/선수)을 미리 선택해 둡니다.
 document.querySelectorAll('[data-type]').forEach(function(a){
- a.addEventListener('click',function(){
-  try{location.href='index.html?type='+a.dataset.type+'#join'}catch(e){}
+ a.addEventListener('click',function(ev){
+  ev.preventDefault();
+  location.href='index.html?type='+a.dataset.type+'#join';
  });
 });
 </script>
