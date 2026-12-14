@@ -14,7 +14,7 @@
 - Build `npm install` / Start `node --no-warnings server.js`
 - 환경변수: `ALLOWED_ORIGIN=https://apthink-cyber.github.io`, `FRONT_URL=https://apthink-cyber.github.io/fightbid/auction.html`, `BASE_URL=https://fightbid-api.onrender.com`, `NODE_VERSION=22.14.0`, `TZ=Asia/Seoul`(관리자 화면의 `datetime-local` 마감 시각이 KST로 해석되도록), `ADMIN_TOKEN`(vault에 보관). 선택: `SESSION_SECRET`(없으면 `ADMIN_TOKEN`을 서명 키로 사용), `FTR_AUCTION_AUTO_OPEN=1`(선수 신청 즉시 공개).
 - **무료 플랜 제약**: 15분 미접속 시 슬립(첫 요청 약 1분), 파일시스템이 휘발성이라 **재배포/재시작/슬립마다 `fightbid.db`(입찰·결제 기록)가 초기화**됩니다. 실제 운영은 유료 인스턴스($7/월~) + Persistent Disk($0.25/GB/월)를 붙이고, 디스크 마운트 경로(예: `/var/data`)에 `DB_FILE=/var/data/fightbid.db`를 지정해야 기록이 남습니다.
-- Public Git Repository 연결이라 **push 후 자동 배포되지 않습니다**. 대시보드에서 Manual Deploy → Deploy latest commit을 실행하거나, Render에 GitHub 앱을 설치해 Auto-Deploy를 켜세요.
+- Public Git Repository 연결이라 **push 후 자동 배포되지 않습니다**(autoDeploy 표시가 yes여도 배포 이벤트가 생기지 않았습니다). 대시보드에서 Manual Deploy → Deploy latest commit을 실행하거나, Render의 **Deploy Hook URL**(Settings → Deploy Hook)로 트리거하세요: `curl -X POST '<deploy-hook-url>'`. vault의 `RENDER_API_KEY`는 env-vars 읽기/쓰기만 가능해 배포 API(`deploys.run`)를 호출할 수 없습니다.
 - 문의 폼 실접수는 `docs/index.html`의 `CONFIG.formEndpoint`(POST 주소)·`CONFIG.email`을 채우면 동작합니다.
 
 ## 실행
