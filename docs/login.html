@@ -58,7 +58,12 @@ var Q=new URLSearchParams(location.search);
 var role=Q.get('role')==='fighter'?'fighter':'sponsor';
 var mode=Q.get('mode')==='register'||Q.get('mode')==='join'?'register':'login';
 function safeNext(v){return /^(auction|fighter|index)\.html(\?|#|$)/.test(v||'')?v:''}
-var next=safeNext(Q.get('next'))||(role==='fighter'?'fighter.html':'auction.html');
+var nextExplicit=safeNext(Q.get('next'));
+var next=nextExplicit||(role==='fighter'?'fighter.html':'auction.html');
+function destFor(role_){ // 계정 유형에 맞는 곳으로 보냅니다(탭으로 고른 유형과 계정 유형이 다를 때 대비)
+ if(role_==='fighter')return nextExplicit&&/^fighter\.html/.test(nextExplicit)?nextExplicit:'fighter.html';
+ return nextExplicit&&/^auction\.html/.test(nextExplicit)?nextExplicit:'auction.html';
+}
 var ROLE={sponsor:{label:'스폰서',name:'업체명',ph:'예: 파이트짐샵'},fighter:{label:'체육관·선수',name:'선수 이름',ph:'예: 김민수'}};
 
 function drawSigned(a){
@@ -115,7 +120,7 @@ function drawForm(msg){
     r=await api('/api/auth/register',{role:role,username:d.username,password:d.password,name:d.name,gym_name:d.gym_name||'',contact:d.contact,email:d.email});
    }
    setAuth({token:r.token,user:r.user});
-   location.href=r.user.role==='fighter'?'fighter.html':(next||'auction.html');
+   location.href=destFor(r.user.role);
   }catch(x){er.textContent=x.message;b.disabled=false}
  };
 }
