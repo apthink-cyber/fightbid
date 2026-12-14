@@ -15,6 +15,7 @@ button{background:var(--ink);color:var(--bg);font-weight:700;cursor:pointer;bord
 .big{font-size:48px;font-weight:900;line-height:1}.ok{color:var(--blue);font-weight:700}.no{color:var(--red);font-weight:700}
 .chk{display:flex;gap:8px;align-items:flex-start;font-weight:400}.chk input{width:auto;margin-top:6px}
 :focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.btnlink{display:block;text-align:center;background:var(--red);color:#fff;font-weight:700;padding:12px;border-radius:6px;text-decoration:none;margin-top:6px}
 </style></head><body><div class="w">
 <header><a href="/">FIGHT<b>BID</b></a><a href="/" class="m" style="font-weight:400;font-size:14px">홈으로</a></header>
 <main id="app" aria-live="polite">불러오는 중…</main></div>
@@ -43,7 +44,7 @@ async function detail(id){
     st=`<div class="card"><h2>내 입찰 현황</h2><div class="big">${s.rank??'–'}<span class="m" style="font-size:16px"> 위 / ${s.total}개 업체</span></div><p>입찰가 ${won(s.amount)} · ${({held:'결제 완료(에스크로 보관)',won:'낙찰',lost:'탈락(환불 처리)',refunded:'환불 완료',settled:'정산 완료',pending:'결제 대기'})[s.status]||s.status}</p>`+
     (s.status==='held'?(s.inCut?`<p class="ok">${s.tier} 구간입니다.</p>`:'<p class="no">현재 커트라인 밖입니다. 증액하면 낙찰권에 들어갑니다.</p>')+(open?`<label>증액할 총 입찰가(원)<input id="rz" type="number" step="10000" min="${s.amount+10000}" value="${s.amount+50000}"></label><button class="r" id="rb">차액 결제하고 증액</button>`:''):'')+'</div>'}catch(e){st=''}}
   $.innerHTML=`<p><a href="#/">← 목록</a></p><h1>${esc(a.fighter)}</h1><p class="m">${esc(a.event)} · ${esc(a.event_date)} · 현재 ${a.participants}개 업체 참여 · 상위 ${a.slots}개 낙찰</p>${st}`+
-  (open?`<form class="card" id="bf"><h2>입찰하기</h2><label>업체명<input name="name" required></label><label>연락처<input name="phone" type="tel" required placeholder="010-0000-0000"></label><label>이메일<input name="email" type="email" required></label><label>입찰가(원, 최소 ${won(a.min_bid)}, 1만 원 단위)<input name="amount" type="number" step="10000" min="${a.min_bid}" value="${a.min_bid}" required></label><label class="chk"><input type="checkbox" name="agree" required><span>이용약관과 환불 규정에 동의합니다. 결제 금액은 계체량 통과·출전 확정 시까지 보관되며, 탈락하거나 경기가 무산되면 환불 또는 차기 경기로 이월됩니다.</span></label><button class="r" type="submit">결제하고 입찰</button><p class="m" id="er" role="alert"></p></form>`:'<div class="card">입찰이 마감되었습니다.</div>');
+  (open?`<div class="card"><h2>스폰서 전용 입찰</h2><p class="m">스폰서 로그인 후 입찰할 수 있습니다. 비회원은 입찰할 수 없습니다.</p><a class="btnlink" href="https://apthink-cyber.github.io/fightbid/auction.html#/a/${a.id}">스폰서 로그인하고 입찰하기</a></div>`:'<div class="card">입찰이 마감되었습니다.</div>');
   const f=document.getElementById('bf');
   if(f)f.onsubmit=async e=>{e.preventDefault();const d=Object.fromEntries(new FormData(f));d.agree=!!d.agree;d.amount=+d.amount;
     try{const r=await api(`/api/auctions/${id}/bids`,d);save(id,{bidId:r.bidId,token:r.token});await pay({...r,...d})}catch(x){document.getElementById('er').textContent=x.message}};

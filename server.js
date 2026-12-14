@@ -128,25 +128,25 @@ route('GET', /^\/api\/config$/, async () => [200, { mock: MOCK, tossClientKey: T
 route('GET', /^\/api\/auctions$/, async () => [200, q("SELECT * FROM auctions WHERE status IN ('open','closed','settled') ORDER BY event_date").map(pubAuction)]);
 route('GET', /^\/api\/auctions\/(\d+)$/, async (req, res, [id]) => { const a = one('SELECT * FROM auctions WHERE id=?', id); if (!a || (a.status !== 'open' && a.status !== 'closed' && a.status !== 'settled' && !isAdmin(req))) throw fail('없는 경매입니다.', 404); return [200, pubAuction(a)]; });
 
-route('POST', /^\/api\/auctions\/(\d+)\/bids$/, async (req, res, [id]) => { // 입찰 접수(결제 전)
+route('POST', /^\/api\/auctions\/(\d+)\/bids$/, async (req, res, [id]) => { // 입찰 접수(결제 전) — 로그인한 스폰서 계정만
   const b = await body(req), a = one('SELECT * FROM auctions WHERE id=?', id), amount = +b.amount, u = currentUser(req);
-  if (bearerOf(req) && !u) throw fail('로그인 정보가 만료되었습니다. 다시 로그인해 주세요.', 401); // 로그인 상태인데 user_id 없이 비회원 입찰로 저장되는 것을 막습니다
+  if (!u) throw fail(bearerOf(req) ? '로그인 정보가 만료되었습니다. 스폰서로 다시 로그인해 주세요.' : '스폰서 로그인 후 입찰할 수 있습니다.', 401); // 비회원(게스트) 입찰은 받지 않습니다
+  if (u.role !== 'sponsor') throw fail('스폰서 계정으로만 입찰할 수 있습니다.', 403); // 체육관·선수 계정 차단
   validBid(a, amount);
-  if (u && u.role === 'fighter') throw fail('체육관·선수 계정은 입찰할 수 없습니다.', 403);
-  const name = String(b.name || (u && u.role === 'sponsor' ? u.name : '')).trim();
-  const phone = String(b.phone || (u && u.role === 'sponsor' ? u.contact : '')).replace(/\D/g, '');
-  const email = String(b.email || (u && u.role === 'sponsor' ? u.email : '')).trim();
+  const name = String(b.name || u.name).trim();
+  const phone = String(b.phone || u.contact).replace(/\D/g, '');
+  const email = String(b.email || u.email).trim();
   if (!name || !/^0\d{9,10}$/.test(phone) || !/^\S+@\S+\.\S+$/.test(email)) throw fail('업체명, 연락처, 이메일을 확인해 주세요.');
   if (!b.agree) throw fail('약관 및 환불 규정에 동의해 주세요.');
-  if (u && u.role === 'sponsor' && one("SELECT id FROM bids WHERE auction_id=? AND user_id=? AND status IN ('held','won')", id, u.id))
+  if (one("SELECT id FROM bids WHERE auction_id=? AND user_id=? AND status IN ('held','won')", id, u.id))
     throw fail('이미 이 경매에 참여하고 있습니다. 내 입찰 현황에서 증액해 주세요.', 409);
-  const token = crypto.randomBytes(16).toString('hex');
-  const bidId = run('INSERT INTO bids(auction_id,name,phone,email,amount,token,user_id,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?)', id, name.slice(0, 60), phone, email, amount, token, u ? u.id : null, now(), now()).lastInsertRowid;
-  return [200, { bidId, token, orderId: newPayment(bidId, amount, 'bid'), amount, orderName: `${a.fighter} 스폰서 입찰` }];
+  const bidId = run('INSERT INTO bids(auction_id,name,phone,email,amount,token,user_id,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?)', id, name.slice(0, 60), phone, email, amount, null, u.id, now(), now()).lastInsertRowid;
+  return [200, { bidId, orderId: newPayment(bidId, amount, 'bid'), amount, orderName: `${a.fighter} 스폰서 입찰` }];
 });
-route('POST', /^\/api\/bids\/(\d+)\/raise$/, async (req, res, [id]) => { // 증액(차액 결제)
-  const b = await body(req), bid = one('SELECT * FROM bids WHERE id=?', id);
-  if (!bid || !bidAllowed(req, bid, b.token)) throw fail('권한이 없습니다.', 403);
+route('POST', /^\/api\/bids\/(\d+)\/raise$/, async (req, res, [id]) => { // 증액(차액 결제) — 본인 스폰서 계정의 입찰만
+  const b = await body(req), bid = one('SELECT * FROM bids WHERE id=?', id), u = currentUser(req);
+  if (!u) throw fail(bearerOf(req) ? '로그인 정보가 만료되었습니다. 스폰서로 다시 로그인해 주세요.' : '스폰서 로그인 후 증액할 수 있습니다.', 401); // 비회원(게스트) 증액 차단
+  if (u.role !== 'sponsor' || !bid || bid.user_id == null || bid.user_id !== u.id) throw fail('본인 스폰서 계정의 입찰만 증액할 수 있습니다.', 403);
   if (bid.status !== 'held') throw fail('증액할 수 없는 상태입니다.');
   const a = one('SELECT * FROM auctions WHERE id=?', bid.auction_id), amount = +b.amount; validBid(a, amount);
   if (amount <= bid.amount) throw fail('현재 입찰가보다 높게 입력해 주세요.');

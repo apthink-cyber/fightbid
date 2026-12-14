@@ -24,6 +24,7 @@ label{display:grid;gap:4px;font-weight:700;font-size:14px;margin-bottom:10px}
 button{background:var(--ink);color:var(--onink);font-weight:700;cursor:pointer;border:0}button.r{background:var(--red);color:#fff}button:disabled{opacity:.5}
 .big{font:56px/1 var(--disp)}.ok{color:var(--blue);font-weight:700}.no{color:var(--red);font-weight:700}
 .chk{display:flex;gap:8px;align-items:flex-start;font-weight:400;font-size:14px}.chk input{width:auto;margin-top:6px}
+.btnlink{display:block;text-align:center;background:var(--red);color:#fff;font-weight:700;padding:12px;border-radius:6px;text-decoration:none;margin-top:6px}
 .corner{display:flex;height:6px;width:100px;margin-bottom:16px}.corner i{flex:1}.corner i:first-child{background:var(--red)}.corner i:last-child{background:var(--blue)}
 :focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 </style></head><body><div class="w">
@@ -37,24 +38,18 @@ var API_BASE='https://fightbid-api.onrender.com';
 /* ================================================================================ */
 var $=document.getElementById('app'),won=function(n){return Number(n).toLocaleString('ko-KR')+'원'};
 var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
-/* ===== 입찰 토큰 저장 =====
-   비회원 입찰(토큰)만 fb_bids_guest에 저장합니다. 로그인한 스폰서의 입찰은 서버의 계정(user_id) 기준
-   (/api/my/bids)이라, 같은 브라우저에서 계정을 바꿔도 이전 계정의 입찰이 내 입찰로 보이지 않습니다. */
-var GUEST_KEY='fb_bids_guest';
-var mine=function(){try{return JSON.parse(localStorage.getItem(GUEST_KEY)||'{}')}catch(e){return{}}};
-var save=function(a,v){var m=mine();m[a]=v;try{localStorage.setItem(GUEST_KEY,JSON.stringify(m))}catch(e){}};
-var dropGuest=function(a){var m=mine();if(m[a]){delete m[a];try{localStorage.setItem(GUEST_KEY,JSON.stringify(m))}catch(e){}}};
-/* 이전 버전(계정 구분 없이 전역으로 쓰던 fb_bids)은 비회원 저장소로 옮기고, 로그인 상태에서는 읽지 않습니다. */
-(function migrateGuestBids(){
- try{var raw=localStorage.getItem('fb_bids');if(raw){var old=JSON.parse(raw)||{},m=mine();
-  Object.keys(old).forEach(function(k){if(!m[k])m[k]=old[k]});localStorage.setItem(GUEST_KEY,JSON.stringify(m))}}catch(e){}
+/* ===== 입찰은 스폰서 계정 전용 =====
+   비회원(게스트) 입찰은 서버가 401로 막습니다. 로그인한 스폰서의 입찰은 서버의 계정(user_id) 기준
+   (/api/my/bids)이라, 같은 브라우저에서 계정을 바꿔도 이전 계정의 입찰이 내 입찰로 보이지 않습니다.
+   예전 비회원 입찰 토큰 저장소(fb_bids_guest·fb_bids)는 더 이상 쓰지 않으므로 첫 방문에 지웁니다. */
+(function clearGuestBids(){
+ try{localStorage.removeItem('fb_bids_guest')}catch(e){}
  try{localStorage.removeItem('fb_bids')}catch(e){}
 })();
 /* ===== 로그인 상태(스폰서 계정) ===== */
 var AUTH_KEY='fb_auth';
 var getAuth=function(){try{var a=JSON.parse(localStorage.getItem(AUTH_KEY)||'null');return a&&a.token?a:null}catch(e){return null}};
 var clearAuth=function(){try{localStorage.removeItem(AUTH_KEY)}catch(e){}};
-var guestBids=function(){return getAuth()?{}:mine()}; // 로그인 중에는 비회원 토큰을 쓰지 않습니다.
 var cfg,timer,PAGE=location.origin+location.pathname;
 function drawAuth(){
  var el=document.getElementById('nauth'),a=getAuth();if(!el)return;
@@ -86,30 +81,28 @@ async function myBids(){
 }
 async function home(){
  var l=await api('/api/auctions'),open=l.filter(function(a){return a.status==='open'&&new Date(a.deadline)>new Date()}),mb=await myBids();
- $.innerHTML='<div class="corner"><i></i><i></i></div><h1>진행 중인 경매</h1><p class="m">선수를 선택해 입찰하세요. 다른 업체의 입찰가는 공개되지 않으며, 내 순위만 알려드립니다.</p>'+mb+
+ $.innerHTML='<div class="corner"><i></i><i></i></div><h1>진행 중인 경매</h1><p class="m">선수를 선택해 입찰하세요. 입찰은 스폰서 로그인 후에만 가능합니다. 다른 업체의 입찰가는 공개되지 않으며, 내 순위만 알려드립니다.</p>'+mb+
  (open.map(function(a){return '<a class="card" href="#/a/'+a.id+'"><h2>'+esc(a.fighter)+' <span class="m">'+esc(a.gym)+'</span></h2><div class="m">'+esc(a.event)+' · '+esc(a.event_date)+'</div><div>마감 '+new Date(a.deadline).toLocaleString('ko-KR')+' · 현재 '+a.participants+'개 업체 참여 · '+won(a.min_bid)+'부터</div></a>'}).join('')||'<div class="card">현재 진행 중인 경매가 없습니다. 다음 대회 대진표가 발표되면 열립니다.</div>')}
 async function detail(id){
  var a=await api('/api/auctions/'+id),open=a.status==='open'&&new Date(a.deadline)>new Date(),st='',s=null,ref=null,
-  acc=getAuth(),u=acc&&acc.user&&acc.user.role==='sponsor'?acc.user:null;
- if(u){ /* 로그인 스폰서: 이 계정(user_id)의 입찰만 서버에서 확인합니다. 비회원 토큰은 보지 않습니다. */
+  acc=getAuth(),role=acc&&acc.user?acc.user.role:'',u=role==='sponsor'?acc.user:null; /* 비회원 입찰은 없습니다. 스폰서 계정으로 접수한 입찰만 서버에서 확인합니다. */
+ if(u){
   try{var mb=await api('/api/my/bids'),cand=mb.filter(function(x){return x.auction_id===+id}),
    hit=cand.filter(function(x){return x.status==='held'||x.status==='won'})[0]||cand[0];
-   if(hit){s={status:hit.status,amount:hit.amount,rank:hit.rank,total:hit.total,tier:hit.tier,inCut:hit.inCut,fighter:a.fighter,auctionStatus:a.status};ref={bidId:hit.id,token:''}}}catch(e){}
- }else{ /* 비회원: 이 브라우저에서 비회원으로 접수한 입찰 토큰만 */
-  var g=guestBids()[id];
-  if(g){try{s=await api('/api/bids/'+g.bidId+'?token='+encodeURIComponent(g.token));ref={bidId:g.bidId,token:g.token}}catch(e){if(/권한/.test(e.message))dropGuest(id)}}
+   if(hit){s={status:hit.status,amount:hit.amount,rank:hit.rank,total:hit.total,tier:hit.tier,inCut:hit.inCut,fighter:a.fighter,auctionStatus:a.status};ref={bidId:hit.id}}}catch(e){}
  }
  if(s){var S={held:'결제 완료(보관 중)',won:'낙찰',lost:'탈락(환불 처리)',refunded:'환불 완료',settled:'정산 완료',pending:'결제 대기'};
   st='<div class="card"><h2>내 입찰 현황</h2><div class="big">'+(s.rank||'–')+'<span class="m" style="font:400 15px sans-serif"> 위 / '+s.total+'개 업체</span></div><p>입찰가 '+won(s.amount)+' · '+(S[s.status]||esc(s.status))+'</p>'+
   (s.status==='held'?(s.inCut?'<p class="ok">'+esc(s.tier)+' 구간입니다.</p>':'<p class="no">현재 커트라인 밖입니다. 증액하면 낙찰권에 들어갈 수 있어요.</p>'):'')+
   (s.status==='held'&&open&&ref?'<label>증액할 총 입찰가(원)<input id="rz" type="number" step="10000" min="'+(s.amount+10000)+'" value="'+(s.amount+50000)+'"></label><button class="r" id="rb">차액 결제하고 증액</button>':'')+'</div>'}
+ var gateHTML=!u?'<div class="card"><h2>스폰서 전용 입찰</h2>'+(acc?'<p class="no">체육관·선수 계정으로는 입찰할 수 없습니다.</p><p>입찰은 스폰서(업체) 계정으로만 가능합니다. 스폰서 계정으로 로그인해 주세요.</p>':'<p>스폰서 로그인 후 입찰할 수 있습니다.</p><p class="m">비회원은 입찰할 수 없습니다. 스폰서(업체) 계정으로 로그인하거나 회원가입해 주세요.</p>')+'<a class="btnlink" href="login.html?role=sponsor&mode=login&next='+encodeURIComponent('auction.html#/a/'+a.id)+'">'+(acc?'스폰서 계정으로 로그인':'스폰서 로그인 · 회원가입')+'</a></div>':'';
  $.innerHTML='<p><a href="#/">← 경매 목록</a></p><div class="corner"><i></i><i></i></div><h1>'+esc(a.fighter)+'</h1><p class="m">'+esc(a.event)+' · '+esc(a.event_date)+' · 마감 '+new Date(a.deadline).toLocaleString('ko-KR')+'<br>현재 '+a.participants+'개 업체 참여 · 상위 '+a.slots+'개 업체 낙찰'+(u?'<br><span class="ok">'+esc(u.name)+' 업체로 로그인되어 있습니다. 업체 정보가 자동으로 채워집니다.</span>':'')+'</p>'+st+
- (open&&!(s&&s.status==='held')?'<form class="card" id="bf"><h2>입찰하기</h2><label>업체명<input name="name" required maxlength="60" autocomplete="organization" value="'+(u?esc(u.name):'')+'"></label><label>연락처(알림톡 수신)<input name="phone" type="tel" required placeholder="010-0000-0000" autocomplete="tel" value="'+(u?esc(u.contact):'')+'"></label><label>이메일<input name="email" type="email" required autocomplete="email" value="'+(u?esc(u.email):'')+'"></label><label>입찰가(원) · 최소 '+won(a.min_bid)+', 1만 원 단위<input name="amount" type="number" step="10000" min="'+a.min_bid+'" value="'+a.min_bid+'" required></label><label class="chk"><input type="checkbox" name="agree" required><span>이용약관과 환불 규정에 동의합니다. 결제금은 계체량 통과·출전 확정 시까지 보관되며, 탈락하거나 경기가 무산되면 환불 또는 차기 경기로 이월됩니다.</span></label><button class="r" type="submit">결제하고 입찰</button>'+(u?'':'<p class="m" style="margin-top:10px">이미 계정이 있다면 <a href="login.html?next='+encodeURIComponent('auction.html#/a/'+a.id)+'">로그인</a>하면 업체 정보가 자동 입력되고 내 입찰 현황을 한곳에서 볼 수 있습니다.</p>')+'<p class="no" id="er" role="alert"></p></form>':(open?'':'<div class="card">입찰이 마감되었습니다.</div>'));
+ (open&&!(s&&s.status==='held')?(u?'<form class="card" id="bf"><h2>입찰하기</h2><label>업체명<input name="name" required maxlength="60" autocomplete="organization" value="'+(u?esc(u.name):'')+'"></label><label>연락처(알림톡 수신)<input name="phone" type="tel" required placeholder="010-0000-0000" autocomplete="tel" value="'+(u?esc(u.contact):'')+'"></label><label>이메일<input name="email" type="email" required autocomplete="email" value="'+(u?esc(u.email):'')+'"></label><label>입찰가(원) · 최소 '+won(a.min_bid)+', 1만 원 단위<input name="amount" type="number" step="10000" min="'+a.min_bid+'" value="'+a.min_bid+'" required></label><label class="chk"><input type="checkbox" name="agree" required><span>이용약관과 환불 규정에 동의합니다. 결제금은 계체량 통과·출전 확정 시까지 보관되며, 탈락하거나 경기가 무산되면 환불 또는 차기 경기로 이월됩니다.</span></label><button class="r" type="submit">결제하고 입찰</button>'+'<p class="no" id="er" role="alert"></p></form>':gateHTML):(open?'':'<div class="card">입찰이 마감되었습니다.</div>'));
  var f=document.getElementById('bf');
  if(f)f.onsubmit=async function(e){e.preventDefault();var b=f.querySelector('button'),d=Object.fromEntries(new FormData(f));d.agree=!!d.agree;d.amount=+d.amount;b.disabled=true;
-  try{var r=await api('/api/auctions/'+id+'/bids',d);if(!getAuth())save(id,{bidId:r.bidId,token:r.token});await pay({orderId:r.orderId,amount:r.amount,orderName:r.orderName,name:d.name,email:d.email,phone:d.phone})}catch(x){document.getElementById('er').textContent=x.message;b.disabled=false}};
+  try{var r=await api('/api/auctions/'+id+'/bids',d);await pay({orderId:r.orderId,amount:r.amount,orderName:r.orderName,name:d.name,email:d.email,phone:d.phone})}catch(x){document.getElementById('er').textContent=x.message;b.disabled=false}};
  var rb=document.getElementById('rb');
- if(rb&&ref)rb.onclick=async function(){rb.disabled=true;try{var r=await api('/api/bids/'+ref.bidId+'/raise',{token:ref.token,amount:+document.getElementById('rz').value});await pay({orderId:r.orderId,amount:r.amount,orderName:r.orderName,name:'',email:'',phone:''})}catch(x){alert(x.message);rb.disabled=false}};
+ if(rb&&ref)rb.onclick=async function(){rb.disabled=true;try{var r=await api('/api/bids/'+ref.bidId+'/raise',{amount:+document.getElementById('rz').value});await pay({orderId:r.orderId,amount:r.amount,orderName:r.orderName,name:'',email:'',phone:''})}catch(x){alert(x.message);rb.disabled=false}};
  clearInterval(timer);if(s&&open)timer=setInterval(function(){if(!document.hidden&&!(document.activeElement&&document.activeElement.tagName==='INPUT'))detail(id)},20000)}
 async function route(){
  clearInterval(timer);drawAuth();
@@ -117,9 +110,8 @@ async function route(){
  cfg=cfg||await api('/api/config');var q=new URLSearchParams(location.search);
  if(q.get('paymentKey')){$.textContent='결제를 확인하는 중입니다…';
   try{await api('/api/payments/confirm',{paymentKey:q.get('paymentKey'),orderId:q.get('orderId'),amount:+q.get('amount')});
-   var bidId=+String(q.get('orderId')||'').split('-')[1],au=null,hit=Object.entries(guestBids()).find(function(x){return x[1].bidId===bidId});
-   if(hit)au=hit[0];
-   if(au===null&&getAuth()&&getAuth().user&&getAuth().user.role==='sponsor'){ /* 로그인 입찰은 서버의 내 입찰에서 경매를 찾습니다 */
+   var bidId=+String(q.get('orderId')||'').split('-')[1],au=null;
+   if(getAuth()&&getAuth().user&&getAuth().user.role==='sponsor'){ /* 계정 입찰은 서버의 내 입찰에서 경매를 찾습니다 */
     try{var mrow=(await api('/api/my/bids')).filter(function(b){return b.id===bidId})[0];if(mrow)au=String(mrow.auction_id)}catch(e){}}
    history.replaceState(null,'',PAGE+(au!==null?'#/a/'+au:''));return au!==null?detail(au):home()}
   catch(e){history.replaceState(null,'',PAGE);$.innerHTML='<div class="card"><h2>결제를 완료하지 못했습니다</h2><p class="no">'+esc(e.message)+'</p><a href="#/">경매 목록으로</a></div>';return}}
