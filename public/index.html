@@ -9,10 +9,11 @@
 <meta property="og:title" content="FIGHTBID 파이트비드 | 격투기 스폰서 비공개 경매">
 <meta property="og:description" content="선수는 훈련에만 집중하고, 스폰서는 소액으로 중계 화면에 브랜드를 노출하세요.">
 <meta property="og:locale" content="ko_KR">
-<!-- 도메인 확정 후 아래 주석을 풀고 주소를 바꾸세요
-<link rel="canonical" href="https://www.example.com/">
-<meta property="og:url" content="https://www.example.com/">
-<meta property="og:image" content="https://www.example.com/og.png"> -->
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23101828'/%3E%3Ctext x='32' y='45' font-family='Arial Black,Arial' font-size='36' font-weight='900' text-anchor='middle' fill='%23C8102E'%3EF%3C/text%3E%3C/svg%3E">
+<link rel="canonical" href="https://apthink-cyber.github.io/fightbid/">
+<meta property="og:url" content="https://apthink-cyber.github.io/fightbid/">
+<meta property="og:image" content="https://apthink-cyber.github.io/fightbid/og.png">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
@@ -54,7 +55,7 @@ input,select,textarea{font:inherit;padding:10px 12px;border:1px solid var(--line
 .rank strong{font:400 56px/1 var(--disp)}.rank span{color:var(--mute)}
 .bar{height:10px;background:var(--line);border-radius:5px;position:relative;margin:14px 0 6px}
 .bar .fill{position:absolute;inset:0 auto 0 0;background:var(--blue);border-radius:5px;transition:width .35s}
-.bar .cut{position:absolute;top:-5px;bottom:-5px;width:2px;background:var(--red);left:76.9%}
+.bar .cut{position:absolute;top:-5px;bottom:-5px;width:2px;background:var(--red);left:26.9%} /* 20위 커트라인: 막대가 이 선을 넘으면 낙찰권 */
 .msg{min-height:3.2em;font-size:14px;margin:8px 0 0}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:28px}
 @media(max-width:760px){.two{grid-template-columns:1fr}}
@@ -97,7 +98,7 @@ dialog h3{margin-bottom:12px}dialog h4{margin:16px 0 4px}dialog p,dialog li{font
 <div class="wrap">
 <nav>
  <a class="logo" href="#top">FIGHT<b>BID</b></a>
- <div class="links"><a class="btn red" href="auction.html">경매 참여</a><a href="#fighters">선수·체육관</a><a href="#sponsors">스폰서</a><a href="#how">진행 방식</a><a href="#faq">FAQ</a><a class="btn" href="#join">문의하기</a></div>
+ <div class="links"><a class="btn red" href="auction.html">경매 참여</a><a href="fighter.html">선수 페이지</a><a href="#sponsors">스폰서</a><a href="#how">진행 방식</a><a href="#faq">FAQ</a><a class="btn" id="navauth" href="login.html">로그인·가입</a><a href="#join">문의하기</a></div>
 </nav>
 
 <header class="hero" id="top">
@@ -107,6 +108,7 @@ dialog h3{margin-bottom:12px}dialog h4{margin:16px 0 4px}dialog p,dialog li{font
   <p class="lead">선수는 훈련에만 집중하세요. 스폰서 모집, 로고 디자인, 인쇄, 정산까지 FIGHTBID가 한 번에 처리합니다. 스폰서는 30만 원대부터 입찰할 수 있습니다.</p>
   <a class="btn red" href="#join" data-type="fighter">선수·체육관 입점 문의</a>
   <a class="btn" href="#join" data-type="sponsor" style="margin-left:8px">스폰서 대기 등록</a>
+  <p class="fine" style="margin-top:16px">스폰서·체육관·선수 계정으로 <a href="login.html">로그인</a>하거나 <a href="login.html?mode=register">회원가입</a>하면 입찰과 경매 현황을 직접 관리할 수 있습니다. <a href="fighter.html">선수 페이지 →</a></p>
  </div>
  <div class="demo" aria-labelledby="dt">
   <h3 id="dt">입찰 순위, 이렇게 보입니다</h3>
@@ -250,13 +252,16 @@ dialog h3{margin-bottom:12px}dialog h4{margin:16px 0 4px}dialog p,dialog li{font
 <script>
 /* ===== 운영 설정: 배포 전에 아래 값을 채우세요 ===== */
 var CONFIG={
- // Formspree, Google Apps Script, 자체 서버 등 문의를 받을 주소(POST). 비워 두면 메일 앱으로 대신 보냅니다.
+ // Formspree, Google Apps Script, 자체 서버 등 문의를 받을 주소(POST).
+ // 비워 두면(정적 페이지만 배포된 상태) 문의 내용을 복사해 주고 접수 안내를 보여 줍니다.
  formEndpoint:"",
- // 문의를 받을 이메일(엔드포인트가 없을 때 사용)
- email:"contact@example.com"
+ // 문의를 받을 이메일. 값을 넣으면 메일 앱으로 문의 내용을 넘겨 줍니다.
+ email:""
 };
 (function(){
 document.getElementById('y').textContent=new Date().getFullYear();
+try{var _a=JSON.parse(localStorage.getItem('fb_auth')||'null');var _n=document.getElementById('navauth');
+ if(_a&&_a.user&&_a.token){_n.textContent=_a.user.name;_n.href=_a.user.role==='fighter'?'fighter.html':'auction.html'}}catch(e){}
 var others=[720,640,590,550,520,490,470,450,430,410,390,370,350,330,320,310,300,290,280,270,260,240,220,200,160].map(function(v){return v*1000});
 var bid=document.getElementById('bid'),range=document.getElementById('range');
 function tier(r){return r<=2?'MAIN CHAMPION':r<=6?'UPPER CONTENDER':r<=14?'MIDDLE FIGHTER':r<=20?'LOWER SUPPORTER':''}
@@ -271,6 +276,8 @@ bid.addEventListener('input',function(){var v=+bid.value||0;range.value=Math.min
 range.addEventListener('input',function(){bid.value=range.value;upd(+range.value)});
 upd(300000);
 
+var q=new URLSearchParams(location.search).get('type');
+if(q==='fighter'||q==='sponsor'){document.getElementById('type').value=q}
 document.querySelectorAll('[data-type]').forEach(function(a){a.addEventListener('click',function(){document.getElementById('type').value=a.dataset.type})});
 document.querySelectorAll('[data-dlg]').forEach(function(b){b.addEventListener('click',function(){document.getElementById(b.dataset.dlg).showModal()})});
 
@@ -282,15 +289,18 @@ f.addEventListener('submit',function(e){
  if(d.get('website'))return; // 스팸 봇 차단
  var o={};d.forEach(function(v,k){if(k!=='website')o[k]=v});
  o.type=o.type==='fighter'?'선수·체육관':'스폰서';
+ var body='구분: '+o.type+'\n이름/업체명: '+o.name+'\n연락처: '+o.phone+'\n이메일: '+o.email+'\n\n'+(o.message||'');
  if(CONFIG.formEndpoint){
   st.textContent='보내는 중입니다…';
   fetch(CONFIG.formEndpoint,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(o)})
-   .then(function(r){if(!r.ok)throw 0;st.textContent='문의가 접수되었습니다. 곧 연락드리겠습니다.';f.reset()})
+   .then(function(r){if(!r.ok)throw 0;st.textContent='문의가 접수되었습니다. 영업일 기준 2일 안에 연락드리겠습니다.';f.reset()})
    .catch(function(){st.textContent='전송에 실패했습니다. 잠시 후 다시 시도하거나 '+CONFIG.email+' 로 보내 주세요.'});
- }else{
-  var body='구분: '+o.type+'\n이름/업체명: '+o.name+'\n연락처: '+o.phone+'\n이메일: '+o.email+'\n\n'+(o.message||'');
+ }else if(CONFIG.email){
   location.href='mailto:'+CONFIG.email+'?subject='+encodeURIComponent('[FIGHTBID 문의] '+o.type+' - '+o.name)+'&body='+encodeURIComponent(body);
-  st.textContent='메일 앱이 열립니다. 메일을 보내면 접수가 완료됩니다.';
+  st.textContent='메일 앱이 열립니다. 메일을 보내면 접수가 완료됩니다. ('+CONFIG.email+')';
+ }else{
+  var done=function(ok){st.textContent=(ok?'문의 내용을 복사했습니다. ':'')+'문의 접수 채널을 준비 중이라 지금은 자동으로 전송되지 않습니다. 접수 채널이 열리면 이 화면에서 바로 보내실 수 있습니다.'};
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(body).then(function(){done(true)},function(){done(false)})}else{done(false)}
  }
 });
 })();

@@ -1,20 +1,37 @@
 <!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>FIGHTBID 관리자</title>
-<style>body{font:15px/1.6 system-ui,sans-serif;max-width:900px;margin:0 auto;padding:20px}input,button{font:inherit;padding:8px;margin:2px}table{border-collapse:collapse;width:100%;font-size:14px}td,th{border-bottom:1px solid #ccc;padding:6px;text-align:left}fieldset{margin:14px 0}pre{background:#8881;padding:10px;overflow:auto}</style></head><body>
+<style>body{font:15px/1.6 system-ui,sans-serif;max-width:1100px;margin:0 auto;padding:20px}input,button{font:inherit;padding:8px;margin:2px}table{border-collapse:collapse;width:100%;font-size:14px}td,th{border-bottom:1px solid #ccc;padding:6px;text-align:left;vertical-align:top}fieldset{margin:14px 0}pre{background:#8881;padding:10px;overflow:auto}.st{font-weight:700;font-size:13px}.st.pending{color:#b8860b}.st.open{color:#1B3A8A}small{color:#666}</style></head><body>
 <h1>FIGHTBID 관리자</h1>
 <input id="t" type="password" placeholder="관리자 토큰" size="30"> <button onclick="load()">불러오기</button>
-<fieldset><legend>경매 개설</legend>
+<fieldset><legend>경매 개설 (관리자 직접)</legend>
 <input id="f" placeholder="선수명"><input id="g" placeholder="체육관"><input id="e" placeholder="대회명"><input id="d" placeholder="대회일 2026-12-31"><input id="dl" type="datetime-local" title="입찰 마감"><input id="mb" type="number" value="300000" step="10000"><button onclick="mk()">개설</button></fieldset>
-<div id="L"></div><h3>선택한 경매 입찰 내역</h3><div id="B"></div><h3>알림톡 발송 기록</h3><div id="O"></div><pre id="R"></pre>
+<h3>경매 목록 · 선수 등록 신청</h3>
+<p style="color:#666;font-size:13px;margin:4px 0 10px">선수·체육관 계정으로 들어온 등록 신청은 <b>pending</b> 상태로 표시됩니다. <b>승인</b>하면 스폰서 입찰이 열립니다.</p>
+<div id="L"></div>
+<h3>선택한 경매 입찰 내역</h3><div id="B"></div>
+<h3>가입 회원</h3><div id="U"></div>
+<h3>알림톡 발송 기록</h3><div id="O"></div><pre id="R"></pre>
 <script>
 const H=()=>({'Content-Type':'application/json',Authorization:'Bearer '+t.value});
 const j=async(p,m,b)=>{const r=await fetch(p,{method:m||'GET',headers:H(),body:b&&JSON.stringify(b)});const x=await r.json();if(!r.ok)throw new Error(x.error);return x};
 const E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const out=x=>R.textContent=typeof x==='string'?x:JSON.stringify(x,null,1);
-async function load(){try{const a=await fetch('/api/auctions').then(r=>r.json());
-L.innerHTML='<table><tr><th>ID</th><th>선수</th><th>상태</th><th>참여</th><th>마감</th><th>작업</th></tr>'+a.map(x=>`<tr><td>${x.id}</td><td>${E(x.fighter)}</td><td>${x.status}</td><td>${x.participants}</td><td>${new Date(x.deadline).toLocaleString('ko-KR')}</td><td><button onclick="bids(${x.id})">입찰</button><button onclick="act(${x.id},'close')">마감</button><button onclick="act(${x.id},'settle')">정산확정</button><button onclick="cancel(${x.id})">무산</button></td></tr>`).join('')+'</table>';
-const o=await j('/api/admin/outbox');O.innerHTML='<table>'+o.slice(0,15).map(x=>`<tr><td>${x.created_at.slice(0,16)}</td><td>${E(x.phone)}</td><td>${E(x.template)}</td><td>${E(x.status)}</td></tr>`).join('')+'</table>'}catch(e){out(e.message)}}
+const won=n=>n==null?'-':Number(n).toLocaleString();
+async function load(){try{const a=await j('/api/admin/auctions');
+L.innerHTML='<table><tr><th>ID</th><th>선수</th><th>대회</th><th>신청자</th><th>상태</th><th>참여</th><th>최고 입찰</th><th>마감</th><th>작업</th></tr>'+a.map(x=>{
+ const ops=[];
+ if(x.status==='pending')ops.push('<button onclick="approve('+x.id+')">승인</button><button onclick="reject('+x.id+')">반려</button>');
+ ops.push('<button onclick="bids('+x.id+')">입찰</button>');
+ if(x.status==='open')ops.push('<button onclick="act('+x.id+',\'close\')">마감</button>');
+ if(x.status==='closed')ops.push('<button onclick="act('+x.id+',\'settle\')">정산확정</button>');
+ if(x.status==='open'||x.status==='closed')ops.push('<button onclick="cancel('+x.id+')">무산</button>');
+ return '<tr><td>'+x.id+'</td><td>'+E(x.fighter)+'<br><small>'+E(x.gym||'')+'</small></td><td>'+E(x.event)+'<br><small>'+E(x.event_date||'')+'</small></td><td>'+(x.user_name?E(x.user_name)+'<br><small>'+E(x.username||'')+'</small>':'<small>관리자 개설</small>')+'</td><td><span class="st '+x.status+'">'+x.status+'</span></td><td>'+x.participants+'</td><td>'+(x.top_bid?won(x.top_bid)+'원':'-')+'</td><td>'+new Date(x.deadline).toLocaleString('ko-KR')+'</td><td>'+ops.join(' ')+'</td></tr>'}).join('')+'</table>';
+const u=await j('/api/admin/users');
+U.innerHTML='<table><tr><th>ID</th><th>아이디</th><th>유형</th><th>이름</th><th>체육관</th><th>연락처</th><th>이메일</th><th>가입일</th></tr>'+u.map(x=>'<tr><td>'+x.id+'</td><td>'+E(x.username)+'</td><td>'+(x.role==='fighter'?'체육관·선수':'스폰서')+'</td><td>'+E(x.name)+'</td><td>'+E(x.gym_name||'')+'</td><td>'+E(x.contact)+'</td><td>'+E(x.email)+'</td><td>'+(x.created_at||'').slice(0,16).replace('T',' ')+'</td></tr>').join('')+'</table>';
+const o=await j('/api/admin/outbox');O.innerHTML='<table>'+o.slice(0,15).map(x=>'<tr><td>'+x.created_at.slice(0,16)+'</td><td>'+E(x.phone)+'</td><td>'+E(x.template)+'</td><td>'+E(x.status)+'</td></tr>').join('')+'</table>'}catch(e){out(e.message)}}
 async function bids(id){try{const b=await j(`/api/admin/auctions/${id}/bids`);B.innerHTML='<table><tr><th>순위</th><th>업체</th><th>연락처</th><th>입찰가</th><th>결제액</th><th>상태</th></tr>'+b.map((x,i)=>`<tr><td>${i+1}</td><td>${E(x.name)}</td><td>${E(x.phone)}</td><td>${x.amount.toLocaleString()}</td><td>${x.paid.toLocaleString()}</td><td>${x.status}</td></tr>`).join('')+'</table>'}catch(e){out(e.message)}}
 async function act(id,k){const msg={close:'입찰을 마감하고 상위 업체를 확정하며 탈락 건을 환불합니다.',settle:'계체량 통과를 확인했고 정산을 확정합니다.'}[k];if(!confirm(msg+' 진행할까요?'))return;try{out(await j(`/api/admin/auctions/${id}/${k}`,'POST',{}));load()}catch(e){out(e.message)}}
+async function approve(id){if(!confirm('이 신청을 승인해 스폰서 입찰을 열까요?'))return;try{out(await j(`/api/admin/auctions/${id}/approve`,'POST',{}));load()}catch(e){out(e.message)}}
+async function reject(id){if(!confirm('이 등록 신청을 반려할까요?'))return;try{out(await j(`/api/admin/auctions/${id}/reject`,'POST',{}));load()}catch(e){out(e.message)}}
 async function cancel(id){const c=prompt('경기 무산 처리입니다. 다른 경매 ID로 이월하려면 번호를, 전액 환불은 빈칸으로 두세요.');if(c===null)return;try{out(await j(`/api/admin/auctions/${id}/cancel`,'POST',c?{carryTo:+c}:{}));load()}catch(e){out(e.message)}}
 async function mk(){try{out(await j('/api/admin/auctions','POST',{fighter:f.value,gym:g.value,event:e.value,event_date:d.value,deadline:dl.value,min_bid:+mb.value}));load()}catch(x){out(x.message)}}
 </script></body></html>

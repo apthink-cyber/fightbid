@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>로그인·회원가입 | FIGHTBID 파이트비드</title>
+<meta name="description" content="FIGHTBID 스폰서·체육관·선수 계정으로 로그인하거나 회원가입하세요.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#E8EBEF;--panel:#F7F8FA;--ink:#101828;--mute:#5A6577;--red:#C8102E;--blue:#1B3A8A;--line:#C9CFD8;--onink:#F7F8FA;--disp:"Black Han Sans","Noto Sans KR",sans-serif}
+@media(prefers-color-scheme:dark){:root{--bg:#12161D;--panel:#1B212B;--ink:#EEF1F5;--mute:#9AA5B5;--red:#FF4A63;--blue:#7C9CFF;--line:#2E3745;--onink:#12161D;color-scheme:dark}}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "Noto Sans KR",system-ui,sans-serif;word-break:keep-all}
+.w{max-width:560px;margin:0 auto;padding:0 20px 70px}a{color:inherit}
+nav{display:flex;justify-content:space-between;align-items:center;padding:16px 0 22px;gap:10px;flex-wrap:wrap}
+.logo{font:24px var(--disp);text-decoration:none}.logo b{color:var(--red);font-weight:400}
+nav .lk{display:flex;gap:14px;font-size:14px;flex-wrap:wrap}
+nav .lk a{color:var(--mute);text-decoration:none;white-space:nowrap}
+h1,h2{font-family:var(--disp);font-weight:400;line-height:1.25;margin:0 0 8px}h1{font-size:clamp(26px,5vw,36px)}h2{font-size:19px}
+.m{color:var(--mute);font-size:14px}p{margin:0 0 10px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px;margin-bottom:12px}
+input,select,button{font:inherit;padding:10px 12px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+label{display:grid;gap:4px;font-weight:700;font-size:14px;margin-bottom:10px}
+button{background:var(--ink);color:var(--onink);font-weight:700;cursor:pointer;border:0}
+button.r{background:var(--red);color:#fff}button.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
+button:disabled{opacity:.5}
+.corner{display:flex;height:6px;width:100px;margin-bottom:16px}.corner i{flex:1}.corner i:first-child{background:var(--red)}.corner i:last-child{background:var(--blue)}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:5px;margin-bottom:16px}
+.tabs button{background:transparent;color:var(--mute);border-radius:6px;padding:9px 6px;font-size:15px}
+.tabs button[aria-selected="true"]{background:var(--ink);color:var(--onink)}
+.modetab{display:flex;gap:18px;border-bottom:1px solid var(--line);margin-bottom:16px}
+.modetab button{background:none;border:0;color:var(--mute);font-weight:700;padding:8px 2px;border-bottom:3px solid transparent;border-radius:0;width:auto}
+.modetab button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--red)}
+.no{color:var(--red);font-weight:700;font-size:14px;min-height:1.4em}
+.ok{color:var(--blue);font-weight:700}
+.badge{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;border:1px solid var(--line);color:var(--mute)}
+.hint{font-size:13px;color:var(--mute);margin:-4px 0 10px}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+</style></head><body><div class="w">
+<nav><a class="logo" href="index.html">FIGHT<b>BID</b></a>
+ <div class="lk"><a href="auction.html">경매 참여</a><a href="fighter.html">선수 페이지</a><a href="index.html">홈</a></div></nav>
+<main id="app" aria-live="polite"></main>
+</div>
+<script>
+/* ===== 서버(API) 주소 ===== */
+var API_BASE='https://fightbid-api.onrender.com';
+var AUTH_KEY='fb_auth';
+function getAuth(){try{var a=JSON.parse(localStorage.getItem(AUTH_KEY)||'null');return a&&a.token?a:null}catch(e){return null}}
+function setAuth(a){try{localStorage.setItem(AUTH_KEY,JSON.stringify(a))}catch(e){}}
+function clearAuth(){try{localStorage.removeItem(AUTH_KEY)}catch(e){}}
+async function api(p,o){
+ var h={'Content-Type':'application/json'},a=getAuth();if(a)h.Authorization='Bearer '+a.token;
+ var r;try{r=await fetch(API_BASE+p,o?{method:'POST',headers:h,body:JSON.stringify(o)}:{headers:h})}
+ catch(e){throw new Error('서버에 연결할 수 없습니다. 잠시 후 다시 시도해 주세요.')}
+ var j=await r.json().catch(function(){return{}});if(!r.ok)throw new Error(j.error||'오류가 발생했습니다.');return j}
+var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+var $=document.getElementById('app');
+var Q=new URLSearchParams(location.search);
+var role=Q.get('role')==='fighter'?'fighter':'sponsor';
+var mode=Q.get('mode')==='register'||Q.get('mode')==='join'?'register':'login';
+function safeNext(v){return /^(auction|fighter|index)\.html(\?|#|$)/.test(v||'')?v:''}
+var next=safeNext(Q.get('next'))||(role==='fighter'?'fighter.html':'auction.html');
+var ROLE={sponsor:{label:'스폰서',name:'업체명',ph:'예: 파이트짐샵'},fighter:{label:'체육관·선수',name:'선수 이름',ph:'예: 김민수'}};
+
+function drawSigned(a){
+ var u=a.user;
+ $ .innerHTML='<div class="corner"><i></i><i></i></div><h1>이미 로그인되어 있습니다</h1>'+
+ '<div class="card"><h2>'+esc(u.name)+' <span class="badge">'+ROLE[u.role].label+'</span></h2>'+
+ '<p class="m">아이디 '+esc(u.username)+(u.gym_name?' · '+esc(u.gym_name)+' 팀':'')+'</p>'+
+ '<p class="m">'+esc(u.contact)+' · '+esc(u.email)+'</p>'+
+ '<p><a href="'+(u.role==='fighter'?'fighter.html':'auction.html')+'"><button class="r" type="button">'+(u.role==='fighter'?'내 경매 현황 보기':'경매 참여·내 입찰 보기')+'</button></a></p>'+
+ '<p><button class="ghost" id="out" type="button">로그아웃</button></p></div>'+
+ '<p class="m"><a href="index.html">홈으로</a></p>';
+ document.getElementById('out').onclick=function(){clearAuth();drawForm('로그아웃했습니다.')};
+}
+
+function drawForm(msg){
+ var R=ROLE[role];
+ $ .innerHTML='<div class="corner"><i></i><i></i></div><h1>로그인 · 회원가입</h1>'+
+ '<p class="m">스폰서는 입찰을, 체육관·선수는 내 경매 등록과 입찰 현황을 계정으로 관리합니다.</p>'+
+ (msg?'<p class="ok">'+esc(msg)+'</p>':'')+
+ '<div class="tabs" role="tablist" aria-label="가입 유형">'+
+ '<button type="button" role="tab" id="tr-sponsor" aria-selected="'+(role==='sponsor')+'">스폰서</button>'+
+ '<button type="button" role="tab" id="tr-fighter" aria-selected="'+(role==='fighter')+'">체육관·선수</button></div>'+
+ '<div class="card"><div class="modetab" role="tablist" aria-label="로그인 또는 회원가입">'+
+ '<button type="button" role="tab" id="tb-login" aria-selected="'+(mode==='login')+'">로그인</button>'+
+ '<button type="button" role="tab" id="tb-register" aria-selected="'+(mode==='register')+'">회원가입</button></div>'+
+ '<form id="f" novalidate>'+
+ '<label>아이디<input name="username" required autocomplete="username" placeholder="영문 소문자·숫자 4~20자" maxlength="20"></label>'+
+ '<label>비밀번호<input name="password" type="password" required autocomplete="'+(mode==='login'?'current-password':'new-password')+'" placeholder="6자 이상"></label>'+
+ (mode==='register'?'<label>비밀번호 확인<input name="password2" type="password" required autocomplete="new-password"></label>'+
+ '<label>'+R.name+'<input name="name" required maxlength="60" placeholder="'+R.ph+'" autocomplete="organization"></label>'+
+ (role==='fighter'?'<label>체육관·팀 이름 (선택)<input name="gym_name" maxlength="60" placeholder="예: 팀파이트"></label>':'')+
+ '<label>연락처<input name="contact" type="tel" required placeholder="010-0000-0000" autocomplete="tel"></label>'+
+ '<label>이메일<input name="email" type="email" required autocomplete="email" placeholder="notice@example.com"></label>'+
+ '<p class="hint">연락처는 입찰 순위·낙찰 알림에 사용합니다.</p>':'')+
+ '<button class="r" type="submit" id="sb">'+(mode==='login'?'로그인':'가입하고 시작하기')+'</button>'+
+ '<p class="no" id="er" role="alert"></p></form></div>'+
+ '<p class="m">'+(mode==='login'?'계정이 없으신가요? ':'이미 계정이 있으신가요? ')+
+ '<a href="?role='+role+'&mode='+(mode==='login'?'register':'login')+(next?'&next='+encodeURIComponent(next):'')+'">'+(mode==='login'?'회원가입':'로그인')+'</a>'+
+ (role==='fighter'?' · <a href="?role=sponsor&mode='+mode+'">스폰서로 '+(mode==='login'?'로그인':'가입')+'</a>':' · <a href="?role=fighter&mode='+mode+'">체육관·선수로 '+(mode==='login'?'로그인':'가입')+'</a>')+'</p>';
+ document.getElementById('tr-sponsor').onclick=function(){location.search='?role=sponsor&mode='+mode+(next?'&next='+encodeURIComponent(next):'')};
+ document.getElementById('tr-fighter').onclick=function(){location.search='?role=fighter&mode='+mode+(next?'&next='+encodeURIComponent(next):'')};
+ document.getElementById('tb-login').onclick=function(){location.search='?role='+role+'&mode=login'+(next?'&next='+encodeURIComponent(next):'')};
+ document.getElementById('tb-register').onclick=function(){location.search='?role='+role+'&mode=register'+(next?'&next='+encodeURIComponent(next):'')};
+ var f=document.getElementById('f');
+ f.onsubmit=async function(e){
+  e.preventDefault();var b=document.getElementById('sb'),er=document.getElementById('er'),d=Object.fromEntries(new FormData(f));
+  er.textContent='';b.disabled=true;
+  try{
+   if(!d.username||!d.password){throw new Error('아이디와 비밀번호를 입력해 주세요.')}
+   var r;
+   if(mode==='login'){r=await api('/api/auth/login',{username:d.username,password:d.password})}
+   else{
+    if(d.password!==d.password2)throw new Error('비밀번호가 서로 다릅니다.');
+    r=await api('/api/auth/register',{role:role,username:d.username,password:d.password,name:d.name,gym_name:d.gym_name||'',contact:d.contact,email:d.email});
+   }
+   setAuth({token:r.token,user:r.user});
+   location.href=r.user.role==='fighter'?'fighter.html':(next||'auction.html');
+  }catch(x){er.textContent=x.message;b.disabled=false}
+ };
+}
+
+(function(){
+ var a=getAuth();
+ if(a){api('/api/auth/me').then(function(r){setAuth({token:a.token,user:r.user});drawSigned({user:r.user})}).catch(function(){clearAuth();drawForm('세션이 만료되었습니다. 다시 로그인해 주세요.')});return}
+ drawForm('');
+})();
+</script></body></html>

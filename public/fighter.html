@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>선수·체육관 페이지 | FIGHTBID 파이트비드</title>
+<meta name="description" content="체육관·선수 계정으로 내 경기 스폰서 경매를 신청하고, 스폰서 입찰 현황과 낙찰 순위를 확인하세요.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#E8EBEF;--panel:#F7F8FA;--ink:#101828;--mute:#5A6577;--red:#C8102E;--blue:#1B3A8A;--line:#C9CFD8;--onink:#F7F8FA;--disp:"Black Han Sans","Noto Sans KR",sans-serif}
+@media(prefers-color-scheme:dark){:root{--bg:#12161D;--panel:#1B212B;--ink:#EEF1F5;--mute:#9AA5B5;--red:#FF4A63;--blue:#7C9CFF;--line:#2E3745;--onink:#12161D;color-scheme:dark}}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "Noto Sans KR",system-ui,sans-serif;word-break:keep-all}
+.w{max-width:760px;margin:0 auto;padding:0 20px 70px}a{color:inherit}
+nav{display:flex;justify-content:space-between;align-items:center;padding:16px 0 22px;gap:10px;flex-wrap:wrap}
+.logo{font:24px var(--disp);text-decoration:none}.logo b{color:var(--red);font-weight:400}
+nav .lk{display:flex;gap:14px;font-size:14px;flex-wrap:wrap;align-items:center}
+nav .lk a{color:var(--mute);text-decoration:none;white-space:nowrap}
+h1,h2,h3{font-family:var(--disp);font-weight:400;line-height:1.25;margin:0 0 8px}h1{font-size:clamp(26px,5vw,36px)}h2{font-size:20px}h3{font-size:17px}
+.m{color:var(--mute);font-size:14px}p{margin:0 0 10px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px;margin-bottom:12px}
+input,select,button{font:inherit;padding:10px 12px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+label{display:grid;gap:4px;font-weight:700;font-size:14px;margin-bottom:10px}
+button{background:var(--ink);color:var(--onink);font-weight:700;cursor:pointer;border:0}
+button.r{background:var(--red);color:#fff}button.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
+button:disabled{opacity:.5}
+.corner{display:flex;height:6px;width:100px;margin-bottom:16px}.corner i{flex:1}.corner i:first-child{background:var(--red)}.corner i:last-child{background:var(--blue)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:560px){.row2{grid-template-columns:1fr}}
+.badge{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;border:1px solid var(--line);color:var(--mute)}
+.badge.open{color:var(--blue);border-color:var(--blue)}
+.badge.pending{color:#8a6d00;border-color:#c8a200}
+@media(prefers-color-scheme:dark){.badge.pending{color:#ffd166;border-color:#ffd166}}
+.badge.done{color:var(--mute)}
+.big{font:44px/1 var(--disp)}
+table{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}
+th,td{text-align:left;padding:7px 6px;border-bottom:1px solid var(--line)}
+th{color:var(--mute);font-weight:700;font-size:13px}
+td.n{text-align:right;white-space:nowrap}
+.no{color:var(--red);font-weight:700;font-size:14px;min-height:1.4em}
+.ok{color:var(--blue);font-weight:700;font-size:14px;min-height:1.4em}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+details.card summary{cursor:pointer;font:400 19px var(--disp);list-style:none;display:flex;justify-content:space-between;align-items:center}
+details.card summary::-webkit-details-marker{display:none}
+details.card summary::after{content:"＋";color:var(--mute);font-family:sans-serif}
+details.card[open] summary::after{content:"－"}
+</style></head><body><div class="w">
+<nav><a class="logo" href="index.html">FIGHT<b>BID</b></a>
+ <div class="lk" id="navlk"><a href="auction.html">경매 참여</a><a href="login.html">로그인</a></div></nav>
+<main id="app" aria-live="polite">불러오는 중…</main></div>
+<script>
+var API_BASE='https://fightbid-api.onrender.com';
+var AUTH_KEY='fb_auth';
+function getAuth(){try{var a=JSON.parse(localStorage.getItem(AUTH_KEY)||'null');return a&&a.token?a:null}catch(e){return null}}
+function setAuth(a){try{localStorage.setItem(AUTH_KEY,JSON.stringify(a))}catch(e){}}
+function clearAuth(){try{localStorage.removeItem(AUTH_KEY)}catch(e){}}
+async function api(p,o){
+ var h={'Content-Type':'application/json'},a=getAuth();if(a)h.Authorization='Bearer '+a.token;
+ var r;try{r=await fetch(API_BASE+p,o?{method:'POST',headers:h,body:JSON.stringify(o)}:{headers:h})}
+ catch(e){throw new Error('서버에 연결할 수 없습니다. 잠시 후 다시 시도해 주세요.')}
+ var j=await r.json().catch(function(){return{}});if(!r.ok)throw new Error(j.error||'오류가 발생했습니다.');return j}
+var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+var won=function(n){return n==null?'–':Number(n).toLocaleString('ko-KR')+'원'};
+var dt=function(s){return s?new Date(s).toLocaleString('ko-KR',{month:'long',day:'numeric',hour:'2-digit',minute:'2-digit'}):'–'};
+var $=document.getElementById('app');
+var ST={pending:['pending','승인 대기'],open:['open','입찰 진행'],closed:['done','마감·낙찰 확정'],settled:['done','정산 완료'],rejected:['done','반려'],cancelled:['done','취소']};
+var BS={held:'보관 중',won:'낙찰',settled:'정산 완료',pending:'결제 대기',lost:'탈락',refunded:'환불'};
+function navlk(u){
+ var n=document.getElementById('navlk');
+ if(!u){n.innerHTML='<a href="auction.html">경매 참여</a><a href="fighter.html">선수 페이지</a><a href="login.html">로그인·가입</a>';return}
+ n.innerHTML='<a href="auction.html">경매 참여</a>'+(u.role==='fighter'?'<a href="fighter.html">선수 페이지</a>':'')+
+  '<a href="login.html" title="'+esc(u.name)+'">'+esc(u.name)+'</a><a href="#" id="lg">로그아웃</a>';
+ var lg=document.getElementById('lg');if(lg)lg.onclick=function(e){e.preventDefault();clearAuth();draw()};
+}
+
+function drawLoginNote(msg){
+ var a=getAuth();
+ $ .innerHTML='<div class="corner"><i></i><i></i></div><h1>체육관·선수 페이지</h1>'+
+ '<div class="card"><h2>'+(a?'체육관·선수 계정으로 로그인해 주세요':'로그인이 필요합니다')+'</h2>'+
+ (msg?'<p class="no">'+esc(msg)+'</p>':'')+
+ '<p class="m">'+(a?'현재 '+esc(a.user.name)+' 계정(스폰서)으로 로그인되어 있습니다.':'이 화면은 체육관·선수 계정 전용입니다.')+'<br>내 경기 스폰서 경매를 등록하고, 스폰서 입찰·낙찰 순위를 확인할 수 있습니다.</p>'+
+ '<p><a href="login.html?role=fighter&next=fighter.html"><button class="r" type="button">체육관·선수로 로그인 / 가입</button></a></p>'+
+ (a?'<p><button class="ghost" type="button" id="out">로그아웃하고 다시 로그인</button></p>':'')+
+ '</div>';
+ var o=document.getElementById('out');if(o)o.onclick=function(){clearAuth();draw()};
+}
+
+function draw(){
+ var a=getAuth();navlk(a&&a.user);
+ if(!a||!a.user||a.user.role!=='fighter'){return drawLoginNote(a?'다른 유형의 계정입니다.':'');}
+ var u=a.user;
+ $ .innerHTML='<div class="corner"><i></i><i></i></div><h1>선수·체육관 페이지</h1>'+
+ '<p class="m"><b>'+esc(u.name)+'</b>'+(u.gym_name?' · '+esc(u.gym_name):'')+' · 아이디 '+esc(u.username)+'</p>'+
+ '<details class="card"><summary>새 경매 등록 신청</summary>'+
+ '<p class="m" style="margin-top:12px">출전이 확정되면 대회 정보를 올려 주세요. 관리자 확인 후 스폰서 입찰이 열립니다.</p>'+
+ '<form id="nf"><div class="row2"><label>선수 이름<input name="fighter" value="'+esc(u.name)+'" maxlength="60" required></label>'+
+ '<label>체육관·팀<input name="gym" value="'+esc(u.gym_name||'')+'" maxlength="60"></label></div>'+
+ '<label>대회명<input name="event" required maxlength="120" placeholder="예: 블랙컴뱃 12"></label>'+
+ '<div class="row2"><label>대회일<input name="event_date" type="date"></label>'+
+ '<label>입찰 마감 일시<input name="deadline" type="datetime-local" required></label></div>'+
+ '<div class="row2"><label>낙찰 슬롯 수<input name="slots" type="number" min="1" max="50" value="20" step="1"></label>'+
+ '<label>최소 입찰가(원)<input name="min_bid" type="number" min="10000" step="10000" value="300000"></label></div>'+
+ '<button class="r" type="submit" id="nfs">등록 신청</button><p class="no" id="nfe" role="alert"></p></form></details>'+
+ '<div style="display:flex;justify-content:space-between;align-items:center;margin:22px 0 8px">'+
+ '<h2 style="margin:0">내 경매</h2><button class="ghost" id="rf" type="button" style="width:auto;padding:6px 12px;font-size:13px">새로고침</button></div>'+
+ '<div id="list"><p class="m">불러오는 중…</p></div>';
+ document.getElementById('rf').onclick=function(){loadList()};
+ document.getElementById('nf').onsubmit=async function(e){
+  e.preventDefault();var f=e.target,b=document.getElementById('nfs'),er=document.getElementById('nfe'),d=Object.fromEntries(new FormData(f));
+  er.textContent='';b.disabled=true;
+  try{var r=await api('/api/fighter/auctions',{fighter:d.fighter,gym:d.gym,event:d.event,event_date:d.event_date,deadline:d.deadline,slots:+d.slots,min_bid:+d.min_bid});
+   er.className='ok';er.textContent=r.message||'신청했습니다.';f.reset();document.querySelector('[name=fighter]').value=u.name;document.querySelector('[name=gym]').value=u.gym_name||'';
+   loadList();
+  }catch(x){er.textContent=x.message}finally{b.disabled=false}
+ };
+ loadList();
+}
+
+async function loadList(){
+ var box=document.getElementById('list');if(!box)return;
+ try{
+  var l=await api('/api/my/auctions');
+  if(!l.length){box.innerHTML='<div class="card"><p class="m">아직 등록된 경매가 없습니다. 위에서 첫 경매를 신청해 보세요.</p></div>';return}
+  box.innerHTML=l.map(function(a){
+   var s=ST[a.status]||['',''+a.status];
+   return '<div class="card"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap">'+
+   '<h3 style="margin:0">'+esc(a.fighter)+(a.gym?' <span class="m">'+esc(a.gym)+'</span>':'')+'</h3><span class="badge '+s[0]+'">'+esc(s[1])+'</span></div>'+
+   '<p class="m" style="margin:4px 0 10px">'+esc(a.event)+(a.event_date?' · '+esc(a.event_date):'')+' · 마감 '+dt(a.deadline)+' · 상위 '+a.slots+'개 낙찰 · 최소 '+won(a.min_bid)+'</p>'+
+   '<div style="display:flex;gap:26px;align-items:flex-end;flex-wrap:wrap"><div><div class="m">참여 스폰서</div><div class="big">'+a.participants+'<span class="m" style="font:400 15px sans-serif"> 개 업체</span></div></div>'+
+   '<div><div class="m">최고 입찰가</div><div class="big">'+(a.topBid?won(a.topBid):'–')+'</div></div></div>'+
+   (a.bids.length?'<table><thead><tr><th>순위</th><th>업체명</th><th style="text-align:right">입찰가</th><th>상태</th></tr></thead><tbody>'+
+    a.bids.map(function(b){return '<tr><td>'+b.rank+'</td><td>'+esc(b.name)+'</td><td class="n">'+won(b.amount)+'</td><td>'+esc(BS[b.status]||b.status)+'</td></tr>'}).join('')+'</tbody></table>':
+    '<p class="m" style="margin-top:10px">'+(a.status==='pending'?'관리자 승인을 기다리고 있습니다. 승인되면 스폰서 입찰이 열립니다.':'아직 스폰서 입찰이 없습니다.')+'</p>')+
+   '</div>'}).join('');
+ }catch(e){box.innerHTML='<div class="card"><p class="no">'+esc(e.message)+'</p></div>'}
+}
+draw();
+</script></body></html>

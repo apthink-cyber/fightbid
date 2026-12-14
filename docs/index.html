@@ -98,7 +98,7 @@ dialog h3{margin-bottom:12px}dialog h4{margin:16px 0 4px}dialog p,dialog li{font
 <div class="wrap">
 <nav>
  <a class="logo" href="#top">FIGHT<b>BID</b></a>
- <div class="links"><a class="btn red" href="auction.html">경매 참여</a><a href="#fighters">선수·체육관</a><a href="#sponsors">스폰서</a><a href="#how">진행 방식</a><a href="#faq">FAQ</a><a class="btn" href="#join">문의하기</a></div>
+ <div class="links"><a class="btn red" href="auction.html">경매 참여</a><a href="fighter.html">선수 페이지</a><a href="#sponsors">스폰서</a><a href="#how">진행 방식</a><a href="#faq">FAQ</a><a class="btn" id="navauth" href="login.html">로그인·가입</a><a href="#join">문의하기</a></div>
 </nav>
 
 <header class="hero" id="top">
@@ -108,6 +108,7 @@ dialog h3{margin-bottom:12px}dialog h4{margin:16px 0 4px}dialog p,dialog li{font
   <p class="lead">선수는 훈련에만 집중하세요. 스폰서 모집, 로고 디자인, 인쇄, 정산까지 FIGHTBID가 한 번에 처리합니다. 스폰서는 30만 원대부터 입찰할 수 있습니다.</p>
   <a class="btn red" href="#join" data-type="fighter">선수·체육관 입점 문의</a>
   <a class="btn" href="#join" data-type="sponsor" style="margin-left:8px">스폰서 대기 등록</a>
+  <p class="fine" style="margin-top:16px">스폰서·체육관·선수 계정으로 <a href="login.html">로그인</a>하거나 <a href="login.html?mode=register">회원가입</a>하면 입찰과 경매 현황을 직접 관리할 수 있습니다. <a href="fighter.html">선수 페이지 →</a></p>
  </div>
  <div class="demo" aria-labelledby="dt">
   <h3 id="dt">입찰 순위, 이렇게 보입니다</h3>
@@ -259,6 +260,8 @@ var CONFIG={
 };
 (function(){
 document.getElementById('y').textContent=new Date().getFullYear();
+try{var _a=JSON.parse(localStorage.getItem('fb_auth')||'null');var _n=document.getElementById('navauth');
+ if(_a&&_a.user&&_a.token){_n.textContent=_a.user.name;_n.href=_a.user.role==='fighter'?'fighter.html':'auction.html'}}catch(e){}
 var others=[720,640,590,550,520,490,470,450,430,410,390,370,350,330,320,310,300,290,280,270,260,240,220,200,160].map(function(v){return v*1000});
 var bid=document.getElementById('bid'),range=document.getElementById('range');
 function tier(r){return r<=2?'MAIN CHAMPION':r<=6?'UPPER CONTENDER':r<=14?'MIDDLE FIGHTER':r<=20?'LOWER SUPPORTER':''}
