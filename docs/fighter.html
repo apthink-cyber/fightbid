@@ -109,7 +109,7 @@ function draw(){
   try{var r=await api('/api/fighter/auctions',{fighter:d.fighter,gym:d.gym,event:d.event,event_date:d.event_date,deadline:d.deadline,slots:+d.slots,min_bid:+d.min_bid});
    er.className='ok';er.textContent=r.message||'신청했습니다.';f.reset();document.querySelector('[name=fighter]').value=u.name;document.querySelector('[name=gym]').value=u.gym_name||'';
    loadList();
-  }catch(x){er.textContent=x.message}finally{b.disabled=false}
+  }catch(x){er.className='no';er.textContent=x.message}finally{b.disabled=false}
  };
  loadList();
 }

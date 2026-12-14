@@ -32,6 +32,7 @@ button:disabled{opacity:.5}
 .no{color:var(--red);font-weight:700;font-size:14px;min-height:1.4em}
 .ok{color:var(--blue);font-weight:700}
 .badge{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;border:1px solid var(--line);color:var(--mute)}
+.btnlink{display:block;text-align:center;background:var(--red);color:#fff;font-weight:700;padding:10px 12px;border-radius:6px;text-decoration:none}
 .hint{font-size:13px;color:var(--mute);margin:-4px 0 10px}
 :focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 </style></head><body><div class="w">
@@ -66,7 +67,7 @@ function drawSigned(a){
  '<div class="card"><h2>'+esc(u.name)+' <span class="badge">'+ROLE[u.role].label+'</span></h2>'+
  '<p class="m">아이디 '+esc(u.username)+(u.gym_name?' · '+esc(u.gym_name)+' 팀':'')+'</p>'+
  '<p class="m">'+esc(u.contact)+' · '+esc(u.email)+'</p>'+
- '<p><a href="'+(u.role==='fighter'?'fighter.html':'auction.html')+'"><button class="r" type="button">'+(u.role==='fighter'?'내 경매 현황 보기':'경매 참여·내 입찰 보기')+'</button></a></p>'+
+ '<p><a class="btnlink" href="'+(u.role==='fighter'?'fighter.html':'auction.html')+'">'+(u.role==='fighter'?'내 경매 현황 보기':'경매 참여·내 입찰 보기')+'</a></p>'+
  '<p><button class="ghost" id="out" type="button">로그아웃</button></p></div>'+
  '<p class="m"><a href="index.html">홈으로</a></p>';
  document.getElementById('out').onclick=function(){clearAuth();drawForm('로그아웃했습니다.')};
@@ -97,8 +98,8 @@ function drawForm(msg){
  '<p class="m">'+(mode==='login'?'계정이 없으신가요? ':'이미 계정이 있으신가요? ')+
  '<a href="?role='+role+'&mode='+(mode==='login'?'register':'login')+(next?'&next='+encodeURIComponent(next):'')+'">'+(mode==='login'?'회원가입':'로그인')+'</a>'+
  (role==='fighter'?' · <a href="?role=sponsor&mode='+mode+'">스폰서로 '+(mode==='login'?'로그인':'가입')+'</a>':' · <a href="?role=fighter&mode='+mode+'">체육관·선수로 '+(mode==='login'?'로그인':'가입')+'</a>')+'</p>';
- document.getElementById('tr-sponsor').onclick=function(){location.search='?role=sponsor&mode='+mode+(next?'&next='+encodeURIComponent(next):'')};
- document.getElementById('tr-fighter').onclick=function(){location.search='?role=fighter&mode='+mode+(next?'&next='+encodeURIComponent(next):'')};
+ document.getElementById('tr-sponsor').onclick=function(){location.search='?role=sponsor&mode='+mode};
+ document.getElementById('tr-fighter').onclick=function(){location.search='?role=fighter&mode='+mode};
  document.getElementById('tb-login').onclick=function(){location.search='?role='+role+'&mode=login'+(next?'&next='+encodeURIComponent(next):'')};
  document.getElementById('tb-register').onclick=function(){location.search='?role='+role+'&mode=register'+(next?'&next='+encodeURIComponent(next):'')};
  var f=document.getElementById('f');
