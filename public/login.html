@@ -44,6 +44,15 @@ button:disabled{opacity:.5}
 /* ===== 서버(API) 주소 ===== */
 var API_BASE='https://fightbid-api.onrender.com';
 var AUTH_KEY='fb_auth';
+/* 이전 버전의 전역 입찰 저장(fb_bids)은 비회원 저장소(fb_bids_guest)로 옮깁니다.
+   계정별 입찰은 서버(bids.user_id · /api/my/bids)가 기준이라 다른 계정과 섮이지 않습니다. */
+(function migrateGuestBids(){
+ try{var raw=localStorage.getItem('fb_bids');if(raw){var old=JSON.parse(raw)||{},cur={};
+  try{cur=JSON.parse(localStorage.getItem('fb_bids_guest')||'{}')}catch(e){}
+  Object.keys(old).forEach(function(k){if(!cur[k])cur[k]=old[k]});
+  localStorage.setItem('fb_bids_guest',JSON.stringify(cur))}}catch(e){}
+ try{localStorage.removeItem('fb_bids')}catch(e){}
+})();
 function getAuth(){try{var a=JSON.parse(localStorage.getItem(AUTH_KEY)||'null');return a&&a.token?a:null}catch(e){return null}}
 function setAuth(a){try{localStorage.setItem(AUTH_KEY,JSON.stringify(a))}catch(e){}}
 function clearAuth(){try{localStorage.removeItem(AUTH_KEY)}catch(e){}}

@@ -100,6 +100,12 @@ const needUser = (req, role) => {
   if (role && u.role !== role) throw fail(role === 'sponsor' ? '스폰서 계정 전용 기능입니다.' : '체육관·선수 계정 전용 기능입니다.', 403);
   return u;
 };
+// 입찰 접근 권한: 계정으로 접수한 입찰은 그 계정만, 비회원 입찰은 발급된 토큰만. (다른 계정·타인 토큰으로는 열람·증액 불가)
+function bidAllowed(req, bid, token) {
+  if (!bid) return false;
+  if (bid.user_id != null) { const u = currentUser(req); return !!(u && u.id === bid.user_id); }
+  return !!token && bid.token === token;
+}
 const hashPw = pw => { const salt = crypto.randomBytes(16).toString('hex'); return 's1$' + salt + '$' + crypto.scryptSync(String(pw), salt, 64).toString('hex'); };
 const checkPw = (pw, stored) => {
   const [v, salt, h] = String(stored || '').split('$'); if (v !== 's1' || !salt || !h) return false;
@@ -124,6 +130,7 @@ route('GET', /^\/api\/auctions\/(\d+)$/, async (req, res, [id]) => { const a = o
 
 route('POST', /^\/api\/auctions\/(\d+)\/bids$/, async (req, res, [id]) => { // 입찰 접수(결제 전)
   const b = await body(req), a = one('SELECT * FROM auctions WHERE id=?', id), amount = +b.amount, u = currentUser(req);
+  if (bearerOf(req) && !u) throw fail('로그인 정보가 만료되었습니다. 다시 로그인해 주세요.', 401); // 로그인 상태인데 user_id 없이 비회원 입찰로 저장되는 것을 막습니다
   validBid(a, amount);
   if (u && u.role === 'fighter') throw fail('체육관·선수 계정은 입찰할 수 없습니다.', 403);
   const name = String(b.name || (u && u.role === 'sponsor' ? u.name : '')).trim();
@@ -139,7 +146,7 @@ route('POST', /^\/api\/auctions\/(\d+)\/bids$/, async (req, res, [id]) => { // �
 });
 route('POST', /^\/api\/bids\/(\d+)\/raise$/, async (req, res, [id]) => { // 증액(차액 결제)
   const b = await body(req), bid = one('SELECT * FROM bids WHERE id=?', id);
-  if (!bid || bid.token !== b.token) throw fail('권한이 없습니다.', 403);
+  if (!bid || !bidAllowed(req, bid, b.token)) throw fail('권한이 없습니다.', 403);
   if (bid.status !== 'held') throw fail('증액할 수 없는 상태입니다.');
   const a = one('SELECT * FROM auctions WHERE id=?', bid.auction_id), amount = +b.amount; validBid(a, amount);
   if (amount <= bid.amount) throw fail('현재 입찰가보다 높게 입력해 주세요.');
@@ -165,7 +172,7 @@ route('POST', /^\/api\/payments\/mock$/, async (req) => { // 모의 결제(키 �
 });
 route('GET', /^\/api\/bids\/(\d+)$/, async (req, res, [id], url) => { // 내 입찰 현황(내 순위만 공개)
   const bid = one('SELECT * FROM bids WHERE id=?', id);
-  if (!bid || bid.token !== url.searchParams.get('token')) throw fail('권한이 없습니다.', 403);
+  if (!bid || !bidAllowed(req, bid, url.searchParams.get('token'))) throw fail('권한이 없습니다.', 403);
   const a = one('SELECT * FROM auctions WHERE id=?', bid.auction_id), { rank, total } = rankOf(a.id, bid.id);
   return [200, { status: bid.status, amount: bid.amount, rank, total, tier: rank && tierOf(rank), inCut: rank ? rank <= a.slots : false, fighter: a.fighter, auctionStatus: a.status }];
 });
