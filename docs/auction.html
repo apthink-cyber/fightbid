@@ -1,12 +1,12 @@
 <!DOCTYPE html>
-<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="ko" data-theme="light"><head><meta charset="utf-8"><script>(function(){var t=null;try{t=localStorage.getItem('ui_theme_mode');if(t!=='light'&&t!=='dark')t=null;}catch(e){}document.documentElement.setAttribute('data-theme',t==='dark'?'dark':'light');})();</script><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>경매 참여 | FIGHTBID 파이트비드</title>
 <meta name="description" content="격투기 선수 입장 티셔츠 스폰서 비공개 경매. 선수를 고르고 입찰하세요.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#E8EBEF;--panel:#F7F8FA;--ink:#101828;--mute:#5A6577;--red:#C8102E;--blue:#1B3A8A;--line:#C9CFD8;--onink:#F7F8FA;--disp:"Black Han Sans","Noto Sans KR",sans-serif}
-@media(prefers-color-scheme:dark){:root{--bg:#12161D;--panel:#1B212B;--ink:#EEF1F5;--mute:#9AA5B5;--red:#FF4A63;--blue:#7C9CFF;--line:#2E3745;--onink:#12161D;color-scheme:dark}}
+html[data-theme="dark"]{--bg:#12161D;--panel:#1B212B;--ink:#EEF1F5;--mute:#9AA5B5;--red:#FF4A63;--blue:#7C9CFF;--line:#2E3745;--onink:#12161D;color-scheme:dark}
 *,*::before,*::after{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "Noto Sans KR",system-ui,sans-serif;word-break:keep-all}
 .w{max-width:760px;margin:0 auto;padding:0 20px 70px}a{color:inherit}
@@ -27,9 +27,16 @@ button{background:var(--ink);color:var(--onink);font-weight:700;cursor:pointer;b
 .btnlink{display:block;text-align:center;background:var(--red);color:#fff;font-weight:700;padding:12px;border-radius:6px;text-decoration:none;margin-top:6px}
 .corner{display:flex;height:6px;width:100px;margin-bottom:16px}.corner i{flex:1}.corner i:first-child{background:var(--red)}.corner i:last-child{background:var(--blue)}
 :focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+
+html{color-scheme:light}
+.fb-theme-toggle{display:inline-flex;align-items:center;gap:2px;padding:2px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--mute);width:auto;height:auto;cursor:pointer;flex:0 0 auto}
+.fb-theme-toggle span{display:inline-flex;align-items:center;justify-content:center;padding:4px 8px;border-radius:999px;font:700 11.5px/1.2 "Noto Sans KR",system-ui,sans-serif;color:var(--mute);white-space:nowrap}
+html[data-theme="light"] .fb-theme-toggle .tt-light{background:var(--ink);color:var(--onink)}
+html[data-theme="dark"] .fb-theme-toggle .tt-dark{background:var(--ink);color:var(--onink)}
+.fb-nav-right{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end}
 </style></head><body><div class="w">
 <nav><a class="logo" href="index.html">FIGHT<b>BID</b></a>
- <div class="nl"><a class="s" href="index.html">홈</a><a class="s" href="fighter.html">선수 페이지</a><span id="nauth" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><a class="s" href="login.html">로그인·가입</a></span></div></nav>
+ <div class="nl"><button type="button" class="fb-theme-toggle" id="themeToggle" aria-label="라이트/다크 테마 전환" title="화이트/다크 테마 전환"><span class="tt-light">☀️ 화이트</span><span class="tt-dark">🌙 다크</span></button><a class="s" href="index.html">홈</a><a class="s" href="fighter.html">선수 페이지</a><span id="nauth" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><a class="s" href="login.html">로그인·가입</a></span></div></nav>
 <main id="app" aria-live="polite">불러오는 중…</main></div>
 <script src="https://js.tosspayments.com/v2/standard"></script>
 <script>
@@ -119,4 +126,5 @@ async function route(){
  var h=location.hash.match(/^#\/a\/(\d+)/);return h?detail(h[1]):home()}
 addEventListener('hashchange',function(){route().catch(function(e){$.textContent=e.message})});
 route().catch(function(e){$.innerHTML='<div class="card"><h2>불러오지 못했습니다</h2><p class="no">'+esc(e.message)+'</p></div>'});
-</script></body></html>
+</script><script src="theme.js"></script>
+</body></html>

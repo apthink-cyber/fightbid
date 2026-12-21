@@ -1,7 +1,7 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="ko" data-theme="light">
 <head>
-<meta charset="utf-8">
+<meta charset="utf-8"><script>(function(){var t=null;try{t=localStorage.getItem('ui_theme_mode');if(t!=='light'&&t!=='dark')t=null;}catch(e){}document.documentElement.setAttribute('data-theme',t==='dark'?'dark':'light');})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>FIGHTBID 경매 참여 | 정식 오픈 준비 중</title>
 <meta name="description" content="FIGHTBID 온라인 입찰·결제 화면은 정식 오픈 준비 중입니다. 진행 방식과 문의는 소개 홈페이지에서 확인하세요.">
@@ -14,7 +14,7 @@
 <style>
 :root{--bg:#E8EBEF;--panel:#F7F8FA;--ink:#101828;--mute:#5A6577;--red:#C8102E;--blue:#1B3A8A;--line:#C9CFD8;--onink:#F7F8FA;
 --disp:"Black Han Sans","Noto Sans KR",sans-serif;--body:"Noto Sans KR",system-ui,sans-serif}
-@media (prefers-color-scheme:dark){:root{--bg:#12161D;--panel:#1B212B;--ink:#EEF1F5;--mute:#9AA5B5;--red:#FF4A63;--blue:#7C9CFF;--line:#2E3745;--onink:#12161D;color-scheme:dark}}
+html[data-theme="dark"]{--bg:#12161D;--panel:#1B212B;--ink:#EEF1F5;--mute:#9AA5B5;--red:#FF4A63;--blue:#7C9CFF;--line:#2E3745;--onink:#12161D;color-scheme:dark}
 *,*::before,*::after{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.7 var(--body);word-break:keep-all}
 a{color:inherit}
@@ -32,13 +32,20 @@ h2{font-family:var(--disp);font-weight:400;font-size:22px;margin:0 0 8px}
 :focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 ul{margin:8px 0 0;padding-left:18px;color:var(--mute)}
 .fine{font-size:13px;color:var(--mute);margin-top:24px}
+
+html{color-scheme:light}
+.fb-theme-toggle{display:inline-flex;align-items:center;gap:2px;padding:2px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--mute);width:auto;height:auto;cursor:pointer;flex:0 0 auto}
+.fb-theme-toggle span{display:inline-flex;align-items:center;justify-content:center;padding:4px 8px;border-radius:999px;font:700 11.5px/1.2 "Noto Sans KR",system-ui,sans-serif;color:var(--mute);white-space:nowrap}
+html[data-theme="light"] .fb-theme-toggle .tt-light{background:var(--ink);color:var(--onink)}
+html[data-theme="dark"] .fb-theme-toggle .tt-dark{background:var(--ink);color:var(--onink)}
+.fb-nav-right{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end}
 </style>
 </head>
 <body>
 <div class="wrap">
 <nav>
  <a class="logo" href="./">FIGHT<b>BID</b></a>
- <a class="back" href="./">홈으로</a>
+ <div class="fb-nav-right"><button type="button" class="fb-theme-toggle" id="themeToggle" aria-label="라이트/다크 테마 전환" title="화이트/다크 테마 전환"><span class="tt-light">☀️ 화이트</span><span class="tt-dark">🌙 다크</span></button><a class="back" href="./">홈으로</a></div>
 </nav>
 
 <div class="corner"><i></i><i></i></div>
@@ -73,5 +80,6 @@ document.querySelectorAll('[data-type]').forEach(function(a){
  });
 });
 </script>
+<script src="theme.js"></script>
 </body>
 </html>

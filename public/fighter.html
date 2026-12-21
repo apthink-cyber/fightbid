@@ -1,12 +1,12 @@
 <!DOCTYPE html>
-<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="ko" data-theme="light"><head><meta charset="utf-8"><script>(function(){var t=null;try{t=localStorage.getItem('ui_theme_mode');if(t!=='light'&&t!=='dark')t=null;}catch(e){}document.documentElement.setAttribute('data-theme',t==='dark'?'dark':'light');})();</script><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>선수·체육관 페이지 | FIGHTBID 파이트비드</title>
 <meta name="description" content="체육관·선수 계정으로 내 경기 스폰서 경매를 신청하고, 스폰서 입찰 현황과 낙찰 순위를 확인하세요.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#E8EBEF;--panel:#F7F8FA;--ink:#101828;--mute:#5A6577;--red:#C8102E;--blue:#1B3A8A;--line:#C9CFD8;--onink:#F7F8FA;--disp:"Black Han Sans","Noto Sans KR",sans-serif}
-@media(prefers-color-scheme:dark){:root{--bg:#12161D;--panel:#1B212B;--ink:#EEF1F5;--mute:#9AA5B5;--red:#FF4A63;--blue:#7C9CFF;--line:#2E3745;--onink:#12161D;color-scheme:dark}}
+html[data-theme="dark"]{--bg:#12161D;--panel:#1B212B;--ink:#EEF1F5;--mute:#9AA5B5;--red:#FF4A63;--blue:#7C9CFF;--line:#2E3745;--onink:#12161D;color-scheme:dark}
 *,*::before,*::after{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "Noto Sans KR",system-ui,sans-serif;word-break:keep-all}
 .w{max-width:760px;margin:0 auto;padding:0 20px 70px}a{color:inherit}
@@ -28,7 +28,7 @@ button:disabled{opacity:.5}
 .badge{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;border:1px solid var(--line);color:var(--mute)}
 .badge.open{color:var(--blue);border-color:var(--blue)}
 .badge.pending{color:#8a6d00;border-color:#c8a200}
-@media(prefers-color-scheme:dark){.badge.pending{color:#ffd166;border-color:#ffd166}}
+html[data-theme="dark"] .badge.pending{color:#ffd166;border-color:#ffd166}
 .badge.done{color:var(--mute)}
 .big{font:44px/1 var(--disp)}
 table{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}
@@ -42,9 +42,16 @@ details.card summary{cursor:pointer;font:400 19px var(--disp);list-style:none;di
 details.card summary::-webkit-details-marker{display:none}
 details.card summary::after{content:"＋";color:var(--mute);font-family:sans-serif}
 details.card[open] summary::after{content:"－"}
+
+html{color-scheme:light}
+.fb-theme-toggle{display:inline-flex;align-items:center;gap:2px;padding:2px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--mute);width:auto;height:auto;cursor:pointer;flex:0 0 auto}
+.fb-theme-toggle span{display:inline-flex;align-items:center;justify-content:center;padding:4px 8px;border-radius:999px;font:700 11.5px/1.2 "Noto Sans KR",system-ui,sans-serif;color:var(--mute);white-space:nowrap}
+html[data-theme="light"] .fb-theme-toggle .tt-light{background:var(--ink);color:var(--onink)}
+html[data-theme="dark"] .fb-theme-toggle .tt-dark{background:var(--ink);color:var(--onink)}
+.fb-nav-right{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end}
 </style></head><body><div class="w">
 <nav><a class="logo" href="index.html">FIGHT<b>BID</b></a>
- <div class="lk" id="navlk"><a href="auction.html">경매 참여</a><a href="login.html">로그인</a></div></nav>
+ <div class="lk"><button type="button" class="fb-theme-toggle" id="themeToggle" aria-label="라이트/다크 테마 전환" title="화이트/다크 테마 전환"><span class="tt-light">☀️ 화이트</span><span class="tt-dark">🌙 다크</span></button><span id="navlk" style="display:flex;gap:14px;align-items:center;flex-wrap:wrap"><a href="auction.html">경매 참여</a><a href="login.html">로그인</a></span></div></nav>
 <main id="app" aria-live="polite">불러오는 중…</main></div>
 <script>
 var API_BASE='https://fightbid-api.onrender.com';
@@ -133,4 +140,5 @@ async function loadList(){
  }catch(e){box.innerHTML='<div class="card"><p class="no">'+esc(e.message)+'</p></div>'}
 }
 draw();
-</script></body></html>
+</script><script src="theme.js"></script>
+</body></html>

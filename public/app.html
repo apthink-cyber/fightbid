@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="ko" data-theme="light"><head><meta charset="utf-8"><script>(function(){var t=null;try{t=localStorage.getItem('ui_theme_mode');if(t!=='light'&&t!=='dark')t=null;}catch(e){}document.documentElement.setAttribute('data-theme',t==='dark'?'dark':'light');})();</script><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>FIGHTBID 경매 참여</title>
 <style>
-:root{--bg:#E8EBEF;--panel:#F7F8FA;--ink:#101828;--mute:#5A6577;--red:#C8102E;--blue:#1B3A8A;--line:#C9CFD8}
-@media(prefers-color-scheme:dark){:root{--bg:#12161D;--panel:#1B212B;--ink:#EEF1F5;--mute:#9AA5B5;--red:#FF4A63;--blue:#7C9CFF;--line:#2E3745;color-scheme:dark}}
+:root{--bg:#E8EBEF;--panel:#F7F8FA;--ink:#101828;--mute:#5A6577;--red:#C8102E;--blue:#1B3A8A;--line:#C9CFD8;--onink:#F7F8FA}
+html[data-theme="dark"]{--bg:#12161D;--panel:#1B212B;--ink:#EEF1F5;--mute:#9AA5B5;--red:#FF4A63;--blue:#7C9CFF;--line:#2E3745;--onink:#12161D;color-scheme:dark}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "Noto Sans KR",system-ui,sans-serif;word-break:keep-all}
 .w{max-width:760px;margin:0 auto;padding:16px 20px 60px}a{color:inherit}
 header{display:flex;justify-content:space-between;align-items:center;padding:8px 0 20px}header a{text-decoration:none;font-weight:900;font-size:22px}header b{color:var(--red)}
@@ -16,8 +16,15 @@ button{background:var(--ink);color:var(--bg);font-weight:700;cursor:pointer;bord
 .chk{display:flex;gap:8px;align-items:flex-start;font-weight:400}.chk input{width:auto;margin-top:6px}
 :focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 .btnlink{display:block;text-align:center;background:var(--red);color:#fff;font-weight:700;padding:12px;border-radius:6px;text-decoration:none;margin-top:6px}
+
+html{color-scheme:light}
+.fb-theme-toggle{display:inline-flex;align-items:center;gap:2px;padding:2px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--mute);width:auto;height:auto;cursor:pointer;flex:0 0 auto}
+.fb-theme-toggle span{display:inline-flex;align-items:center;justify-content:center;padding:4px 8px;border-radius:999px;font:700 11.5px/1.2 "Noto Sans KR",system-ui,sans-serif;color:var(--mute);white-space:nowrap}
+html[data-theme="light"] .fb-theme-toggle .tt-light{background:var(--ink);color:var(--onink)}
+html[data-theme="dark"] .fb-theme-toggle .tt-dark{background:var(--ink);color:var(--onink)}
+.fb-nav-right{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end}
 </style></head><body><div class="w">
-<header><a href="/">FIGHT<b>BID</b></a><a href="/" class="m" style="font-weight:400;font-size:14px">홈으로</a></header>
+<header><a href="/">FIGHT<b>BID</b></a><div class="fb-nav-right"><button type="button" class="fb-theme-toggle" id="themeToggle" aria-label="라이트/다크 테마 전환" title="화이트/다크 테마 전환"><span class="tt-light">☀️ 화이트</span><span class="tt-dark">🌙 다크</span></button><a href="/" class="m" style="font-weight:400;font-size:14px">홈으로</a></div></header>
 <main id="app" aria-live="polite">불러오는 중…</main></div>
 <script src="https://js.tosspayments.com/v2/standard"></script>
 <script>
@@ -65,4 +72,5 @@ async function route(){
   const h=location.hash.match(/^#\/a\/(\d+)/);h?detail(h[1]):home();
 }
 addEventListener('hashchange',route);route().catch(e=>$.textContent=e.message);
-</script></body></html>
+</script><script src="theme.js"></script>
+</body></html>

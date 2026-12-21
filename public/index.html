@@ -1,7 +1,7 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="ko" data-theme="light">
 <head>
-<meta charset="utf-8">
+<meta charset="utf-8"><script>(function(){var t=null;try{t=localStorage.getItem('ui_theme_mode');if(t!=='light'&&t!=='dark')t=null;}catch(e){}document.documentElement.setAttribute('data-theme',t==='dark'?'dark':'light');})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>FIGHTBID 파이트비드 | 격투기 선수 입장 티셔츠 스폰서 비공개 경매</title>
 <meta name="description" content="격투기 선수 입장 티셔츠 스폰서를 비공개 경매로 모집하고, 로고 디자인·제작·정산까지 한 번에 처리하는 플랫폼. 30만 원대부터 참여할 수 있습니다.">
@@ -20,7 +20,7 @@
 <style>
 :root{--bg:#E8EBEF;--panel:#F7F8FA;--ink:#101828;--mute:#5A6577;--red:#C8102E;--blue:#1B3A8A;--line:#C9CFD8;--onink:#F7F8FA;
 --disp:"Black Han Sans","Noto Sans KR",sans-serif;--body:"Noto Sans KR",system-ui,sans-serif}
-@media (prefers-color-scheme:dark){:root{--bg:#12161D;--panel:#1B212B;--ink:#EEF1F5;--mute:#9AA5B5;--red:#FF4A63;--blue:#7C9CFF;--line:#2E3745;--onink:#12161D;color-scheme:dark}}
+html[data-theme="dark"]{--bg:#12161D;--panel:#1B212B;--ink:#EEF1F5;--mute:#9AA5B5;--red:#FF4A63;--blue:#7C9CFF;--line:#2E3745;--onink:#12161D;color-scheme:dark}
 *,*::before,*::after{box-sizing:border-box}
 html{scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.7 var(--body);word-break:keep-all}
@@ -92,13 +92,20 @@ dialog{max-width:640px;width:calc(100% - 32px);border:1px solid var(--line);bord
 dialog::backdrop{background:rgba(0,0,0,.5)}
 dialog h3{margin-bottom:12px}dialog h4{margin:16px 0 4px}dialog p,dialog li{font-size:14px;color:var(--mute)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+
+html{color-scheme:light}
+.fb-theme-toggle{display:inline-flex;align-items:center;gap:2px;padding:2px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--mute);width:auto;height:auto;cursor:pointer;flex:0 0 auto}
+.fb-theme-toggle span{display:inline-flex;align-items:center;justify-content:center;padding:4px 8px;border-radius:999px;font:700 11.5px/1.2 "Noto Sans KR",system-ui,sans-serif;color:var(--mute);white-space:nowrap}
+html[data-theme="light"] .fb-theme-toggle .tt-light{background:var(--ink);color:var(--onink)}
+html[data-theme="dark"] .fb-theme-toggle .tt-dark{background:var(--ink);color:var(--onink)}
+.fb-nav-right{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end}
 </style>
 </head>
 <body>
 <div class="wrap">
 <nav>
  <a class="logo" href="#top">FIGHT<b>BID</b></a>
- <div class="links"><a class="btn red" href="auction.html">경매 참여</a><a href="fighter.html">선수 페이지</a><a href="#sponsors">스폰서</a><a href="#how">진행 방식</a><a href="#faq">FAQ</a><a class="btn" id="navauth" href="login.html">로그인·가입</a><a href="#join">문의하기</a></div>
+ <div class="links"><button type="button" class="fb-theme-toggle" id="themeToggle" aria-label="라이트/다크 테마 전환" title="화이트/다크 테마 전환"><span class="tt-light">☀️ 화이트</span><span class="tt-dark">🌙 다크</span></button><a class="btn red" href="auction.html">경매 참여</a><a href="fighter.html">선수 페이지</a><a href="#sponsors">스폰서</a><a href="#how">진행 방식</a><a href="#faq">FAQ</a><a class="btn" id="navauth" href="login.html">로그인·가입</a><a href="#join">문의하기</a></div>
 </nav>
 
 <header class="hero" id="top">
@@ -305,5 +312,6 @@ f.addEventListener('submit',function(e){
 });
 })();
 </script>
+<script src="theme.js"></script>
 </body>
 </html>
